@@ -86,6 +86,22 @@ static const uint8_t CORES[NTAREFAS][3] = {
     { 0x59, 0xa1, 0x4f },
 };
 
+/* Canvas compartilhado do modo overlay: as cinco tarefas escrevem no mesmo
+ * buffer 1024x768, nas coordenadas da imagem de origem (last-writer-wins).
+ * Cada motor (simulador e tempo real) tem a sua propria instancia. */
+typedef struct {
+    Imagem  *overlay;
+    Imagem  *blend;
+    uint8_t *dono;            /* dono final de cada pixel (0xFF = ninguem) */
+    uint32_t *bsum;           /* soma R,G,B por pixel (blend)             */
+    uint32_t *bcnt;           /* quantas escritas cada pixel recebeu      */
+    long long escritas[NTAREFAS];
+    long long dono_final[NTAREFAS];
+    long long nao_escritos;
+    int com_blend;
+    int com_labels;
+} Overlay;
+
 static Imagem g_src[NTAREFAS];      /* imagens de entrada (carregadas 1x) */
 
 /* Opcoes de linha de comando (modo overlay). */
@@ -358,14 +374,7 @@ typedef struct {
     long long pixels_job0[NTAREFAS];
 
     /* overlay (todos os jobs escrevem no mesmo canvas) */
-    Imagem *overlay;
-    Imagem *blend;
-    uint8_t *dono;            /* dono final de cada pixel (0xFF = ninguem) */
-    uint32_t *bsum;           /* soma R,G,B por pixel (blend)             */
-    uint32_t *bcnt;           /* quantas escritas cada pixel recebeu      */
-    long long escritas[NTAREFAS];
-    long long dono_final[NTAREFAS];
-    long long nao_escritos;
+    Overlay ov;
 } Sim;
 
 /* ----------------------------------------------------------------------------
@@ -373,113 +382,164 @@ typedef struct {
  *  coordenadas da imagem de origem.  Last-writer-wins (sem blending, sem lock).
  *  Cada job escreve apenas o prefixo [0,pixels) que realmente processou; um
  *  job abortado no deadline simplesmente para de escrever.
+ *
+ *  Estas rotinas sao compartilhadas pelo simulador e pelo modo tempo real.
+ *  No modo tempo real as threads rodam no mesmo CPU (afinidade), entao a
+ *  ordem das escritas acompanha a ordem real de execucao; o blend usa
+ *  incrementos simples (sem atomics) para caber no orcamento de 10 ms.
  * --------------------------------------------------------------------------*/
-static void overlay_write(Sim *s, int tarefa, long long p0, long long p1)
+static void overlay_criar(Overlay *o, int com_blend, int com_labels)
 {
-    const Imagem *src = s->src[tarefa];
+    memset(o, 0, sizeof(*o));
+    o->com_blend  = com_blend;
+    o->com_labels = com_labels;
+
+    o->overlay = (Imagem *)malloc(sizeof(Imagem));
+    imagem_alocar(o->overlay, LARGURA, ALTURA, 0, 0, 0);
+    o->dono = (uint8_t *)malloc((size_t)PIXELS);
+    memset(o->dono, 0xFF, (size_t)PIXELS);
+
+    if (com_blend) {
+        o->blend = (Imagem *)malloc(sizeof(Imagem));
+        imagem_alocar(o->blend, LARGURA, ALTURA, 0, 0, 0);
+        o->bsum = (uint32_t *)calloc((size_t)PIXELS * 3u, sizeof(uint32_t));
+        o->bcnt = (uint32_t *)calloc((size_t)PIXELS, sizeof(uint32_t));
+    }
+}
+
+static void overlay_liberar(Overlay *o)
+{
+    if (o->overlay) {
+        imagem_liberar(o->overlay);
+        free(o->overlay);
+        o->overlay = NULL;
+    }
+    if (o->blend) {
+        imagem_liberar(o->blend);
+        free(o->blend);
+        o->blend = NULL;
+    }
+    free(o->dono);
+    free(o->bsum);
+    free(o->bcnt);
+    o->dono = NULL;
+    o->bsum = NULL;
+    o->bcnt = NULL;
+}
+
+static void overlay_write(Overlay *o, const Imagem *src, int tarefa,
+                          long long p0, long long p1)
+{
+    if (!o->overlay)
+        return;
 
     if (p0 < 0) p0 = 0;
     if (p1 > PIXELS) p1 = PIXELS;
     if (p1 <= p0) return;
 
     /* mesma coordenada: copia contigua */
-    memcpy(&s->overlay->px[(size_t)p0 * 3u],
+    memcpy(&o->overlay->px[(size_t)p0 * 3u],
            &src->px[(size_t)p0 * 3u],
            (size_t)(p1 - p0) * 3u);
 
-    memset(&s->dono[p0], (uint8_t)tarefa, (size_t)(p1 - p0));
-    s->escritas[tarefa] += (p1 - p0);
+    memset(&o->dono[p0], (uint8_t)tarefa, (size_t)(p1 - p0));
+    o->escritas[tarefa] += (p1 - p0);
 
-    if (s->blend) {
+    if (o->com_blend) {
         for (long long p = p0; p < p1; p++) {
             size_t i = (size_t)p * 3u;
-            s->bsum[i + 0] += src->px[i + 0];
-            s->bsum[i + 1] += src->px[i + 1];
-            s->bsum[i + 2] += src->px[i + 2];
-            s->bcnt[p]++;
+            o->bsum[i + 0] += src->px[i + 0];
+            o->bsum[i + 1] += src->px[i + 1];
+            o->bsum[i + 2] += src->px[i + 2];
+            o->bcnt[p]++;
         }
     }
 }
 
-/* Grava o overlay e (opcionalmente) o blend; calcula dono final dos pixels. */
-static void finalizar_overlay(Sim *s, int alg)
+/* Grava o overlay e (opcionalmente) o blend; calcula o dono final dos pixels.
+ * rt != 0 acrescenta o sufixo _rt aos nomes dos arquivos. */
+static void overlay_finalizar(Overlay *o, int alg, int rt)
 {
     char nome_img[64], nome_blend[64];
+    const char *sufixo = rt ? "_rt" : "";
 
-    if (!s->overlay)
+    if (!o->overlay)
         return;
 
-    snprintf(nome_img, sizeof(nome_img), "output_%s_overlay.bmp", sigla_alg(alg));
-    snprintf(nome_blend, sizeof(nome_blend), "output_%s_blend.bmp", sigla_alg(alg));
+    snprintf(nome_img, sizeof(nome_img), "output_%s_overlay%s.bmp",
+             sigla_alg(alg), sufixo);
+    snprintf(nome_blend, sizeof(nome_blend), "output_%s_blend%s.bmp",
+             sigla_alg(alg), sufixo);
 
-    s->nao_escritos = 0;
-    memset(s->dono_final, 0, sizeof(s->dono_final));
+    o->nao_escritos = 0;
+    memset(o->dono_final, 0, sizeof(o->dono_final));
     for (long long p = 0; p < PIXELS; p++) {
-        uint8_t d = s->dono[p];
+        uint8_t d = o->dono[p];
         if (d == 0xFF)
-            s->nao_escritos++;
+            o->nao_escritos++;
         else if (d < NTAREFAS)
-            s->dono_final[d]++;
+            o->dono_final[d]++;
     }
 
-    if (s->blend) {
+    if (o->com_blend) {
         for (long long p = 0; p < PIXELS; p++) {
             size_t i = (size_t)p * 3u;
-            uint32_t n = s->bcnt[p];
+            uint32_t n = o->bcnt[p];
             if (n) {
-                s->blend->px[i + 0] = (uint8_t)(s->bsum[i + 0] / n);
-                s->blend->px[i + 1] = (uint8_t)(s->bsum[i + 1] / n);
-                s->blend->px[i + 2] = (uint8_t)(s->bsum[i + 2] / n);
+                o->blend->px[i + 0] = (uint8_t)(o->bsum[i + 0] / n);
+                o->blend->px[i + 1] = (uint8_t)(o->bsum[i + 1] / n);
+                o->blend->px[i + 2] = (uint8_t)(o->bsum[i + 2] / n);
             } else {
-                s->blend->px[i + 0] = 0;
-                s->blend->px[i + 1] = 0;
-                s->blend->px[i + 2] = 0;
+                o->blend->px[i + 0] = 0;
+                o->blend->px[i + 1] = 0;
+                o->blend->px[i + 2] = 0;
             }
         }
     }
 
-    if (g_labels) {
-        desenhar_texto(s->overlay, 16, 16,
+    if (o->com_labels) {
+        desenhar_texto(o->overlay, 16, 16,
                        alg == ALG_RM ? "RM" : "DM", 4, 255, 255, 255);
-        if (s->blend)
-            desenhar_texto(s->blend, 16, 16,
+        if (o->blend)
+            desenhar_texto(o->blend, 16, 16,
                            alg == ALG_RM ? "RM" : "DM", 4, 255, 255, 255);
     }
 
-    if (bmp_escrever(nome_img, s->overlay) != 0)
+    if (bmp_escrever(nome_img, o->overlay) != 0)
         fprintf(stderr, "erro ao gravar '%s'\n", nome_img);
     else
         printf("  imagem overlay gravada: %s\n", nome_img);
 
-    if (s->blend) {
-        if (bmp_escrever(nome_blend, s->blend) != 0)
+    if (o->com_blend) {
+        if (bmp_escrever(nome_blend, o->blend) != 0)
             fprintf(stderr, "erro ao gravar '%s'\n", nome_blend);
         else
             printf("  imagem blend gravada:   %s\n", nome_blend);
     }
 }
 
-static void overlay_resumo(Sim *s)
+static void overlay_resumo(Overlay *o, FILE *log, int rt)
 {
-    FILE *f = s->log;
+    const char *titulo = rt ? "OVERLAY RT (todos os jobs, last-writer-wins)"
+                            : "OVERLAY (todos os jobs, last-writer-wins)";
 
-    if (!s->overlay)
+    if (!o->overlay)
         return;
 
-    fprintf(f, "\n---- OVERLAY (todos os jobs, last-writer-wins) ----\n");
-    fprintf(f, "%-7s %16s %16s\n", "Tarefa", "escritas", "pixels_finais");
+    fprintf(log, "\n---- %s ----\n", titulo);
+    fprintf(log, "%-7s %16s %16s\n", "Tarefa", "escritas", "pixels_finais");
     for (int i = 0; i < NTAREFAS; i++)
-        fprintf(f, "%-7s %16lld %16lld\n",
-                TAREFAS[i].nome, s->escritas[i], s->dono_final[i]);
-    fprintf(f, "pixels nunca escritos: %lld de %lld\n",
-            s->nao_escritos, PIXELS);
+        fprintf(log, "%-7s %16lld %16lld\n",
+                TAREFAS[i].nome, o->escritas[i], o->dono_final[i]);
+    fprintf(log, "pixels nunca escritos: %lld de %lld\n",
+            o->nao_escritos, PIXELS);
 
-    printf("\n  OVERLAY (todos os jobs, last-writer-wins)\n");
+    printf("\n  %s\n", titulo);
     printf("  %-7s %16s %16s\n", "Tarefa", "escritas", "pixels_finais");
     for (int i = 0; i < NTAREFAS; i++)
         printf("  %-7s %16lld %16lld\n",
-               TAREFAS[i].nome, s->escritas[i], s->dono_final[i]);
-    printf("  pixels nunca escritos: %lld de %lld\n", s->nao_escritos, PIXELS);
+               TAREFAS[i].nome, o->escritas[i], o->dono_final[i]);
+    printf("  pixels nunca escritos: %lld de %lld\n", o->nao_escritos, PIXELS);
 }
 
 static void log_ev(Sim *s, long long t, const char *fmt, ...)
@@ -609,8 +669,7 @@ static void sim_executar(Sim *s)
             if (jb->indice == 0 && s->saida)
                 render_celula(s->saida, jb->tarefa, p0, p1, s->src[jb->tarefa]);
 
-            if (s->overlay)
-                overlay_write(s, jb->tarefa, p0, p1);
+            overlay_write(&s->ov, s->src[jb->tarefa], jb->tarefa, p0, p1);
 
             jb->checksum ^= checksum_pixels(s->src[jb->tarefa], p0, p1);
             jb->pixels = p1;
@@ -920,18 +979,8 @@ static void rodar_simulacao(int alg)
     s.saida = (Imagem *)malloc(sizeof(Imagem));
     imagem_alocar(s.saida, LARGURA, ALTURA, 20, 20, 24);
 
-    if (g_overlay) {
-        s.overlay = (Imagem *)malloc(sizeof(Imagem));
-        imagem_alocar(s.overlay, LARGURA, ALTURA, 0, 0, 0);
-        s.dono = (uint8_t *)malloc((size_t)PIXELS);
-        memset(s.dono, 0xFF, (size_t)PIXELS);
-        if (g_blend) {
-            s.blend = (Imagem *)malloc(sizeof(Imagem));
-            imagem_alocar(s.blend, LARGURA, ALTURA, 0, 0, 0);
-            s.bsum = (uint32_t *)calloc((size_t)PIXELS * 3u, sizeof(uint32_t));
-            s.bcnt = (uint32_t *)calloc((size_t)PIXELS, sizeof(uint32_t));
-        }
-    }
+    if (g_overlay)
+        overlay_criar(&s.ov, g_blend, g_labels);
 
     sim_criar_jobs(&s);
 
@@ -974,26 +1023,16 @@ static void rodar_simulacao(int alg)
     else
         printf("\n  imagem gravada: %s\n", nome_img);
 
-    finalizar_overlay(&s, alg);
+    overlay_finalizar(&s.ov, alg, 0);
 
     sim_resumo(&s);
-    overlay_resumo(&s);
+    overlay_resumo(&s.ov, s.log, 0);
     sim_timeline_txt(&s, nome_tl);
     sim_timeline_svg(&s, nome_svg);
 
     printf("  log: %s | timeline: %s / %s\n", nome_log, nome_tl, nome_svg);
 
-    if (s.overlay) {
-        imagem_liberar(s.overlay);
-        free(s.overlay);
-        free(s.dono);
-    }
-    if (s.blend) {
-        imagem_liberar(s.blend);
-        free(s.blend);
-        free(s.bsum);
-        free(s.bcnt);
-    }
+    overlay_liberar(&s.ov);
     imagem_liberar(s.saida);
     free(s.saida);
     free(s.escala);
@@ -1023,12 +1062,7 @@ static pthread_mutex_t rt_log_mtx = PTHREAD_MUTEX_INITIALIZER;
 
 /* overlay no modo tempo real (todos os jobs escrevem no mesmo canvas) */
 static int rt_overlay_on, rt_blend_on, rt_labels_on;
-static Imagem *rt_overlay;
-static Imagem *rt_blend;
-static uint8_t *rt_dono;
-static uint32_t *rt_bsum;
-static uint32_t *rt_bcnt;
-static long long rt_escritas[NTAREFAS];
+static Overlay rt_ov;
 
 typedef struct {
     int ativo, exec, C, perdido;
@@ -1092,37 +1126,6 @@ static void rt_logf(const char *fmt, ...)
     va_end(ap);
     fflush(rt_log);
     pthread_mutex_unlock(&rt_log_mtx);
-}
-
-/* Escrita no overlay em tempo real: last-writer-wins, sem lock.
- * As threads rodam no mesmo CPU (afinidade), entao a ordem das escritas
- * acompanha a ordem real de execucao.  O blend usa incrementos simples
- * (sem atomics) para caber no orcamento de 10 ms por unidade; uma escrita
- * perdida ocasional nao altera o resultado visual. */
-static void rt_overlay_write(int tarefa, long long p0, long long p1)
-{
-    const Imagem *src = rt_src[tarefa];
-
-    if (p0 < 0) p0 = 0;
-    if (p1 > PIXELS) p1 = PIXELS;
-    if (p1 <= p0) return;
-
-    memcpy(&rt_overlay->px[(size_t)p0 * 3u],
-           &src->px[(size_t)p0 * 3u],
-           (size_t)(p1 - p0) * 3u);
-
-    memset(&rt_dono[p0], (uint8_t)tarefa, (size_t)(p1 - p0));
-    rt_escritas[tarefa] += (p1 - p0);
-
-    if (rt_blend_on) {
-        for (long long p = p0; p < p1; p++) {
-            size_t i = (size_t)p * 3u;
-            rt_bsum[i + 0] += src->px[i + 0];
-            rt_bsum[i + 1] += src->px[i + 1];
-            rt_bsum[i + 2] += src->px[i + 2];
-            rt_bcnt[p]++;
-        }
-    }
 }
 
 typedef struct {
@@ -1221,8 +1224,7 @@ static void *rt_tarefa(void *arg)
             if (k == 0 && rt_saida)
                 render_celula(rt_saida, i, p0, p1, rt_src[i]);
 
-            if (rt_overlay_on)
-                rt_overlay_write(i, p0, p1);
+            overlay_write(&rt_ov, rt_src[i], i, p0, p1);
 
             (void)checksum_pixels(rt_src[i], p0, p1);
 
@@ -1292,75 +1294,6 @@ static int criar_thread_rt(RtCtx *c)
     return rc;
 }
 
-static void finalizar_overlay_rt(int alg)
-{
-    char nome_img[64], nome_blend[64];
-    long long dono_final[NTAREFAS] = { 0 };
-    long long nao = 0;
-
-    if (!rt_overlay_on)
-        return;
-
-    snprintf(nome_img, sizeof(nome_img), "output_%s_overlay_rt.bmp", sigla_alg(alg));
-    snprintf(nome_blend, sizeof(nome_blend), "output_%s_blend_rt.bmp", sigla_alg(alg));
-
-    for (long long p = 0; p < PIXELS; p++) {
-        uint8_t d = rt_dono[p];
-        if (d == 0xFF)
-            nao++;
-        else if (d < NTAREFAS)
-            dono_final[d]++;
-    }
-
-    if (rt_blend_on) {
-        for (long long p = 0; p < PIXELS; p++) {
-            size_t i = (size_t)p * 3u;
-            uint32_t n = rt_bcnt[p];
-            if (n) {
-                rt_blend->px[i + 0] = (uint8_t)(rt_bsum[i + 0] / n);
-                rt_blend->px[i + 1] = (uint8_t)(rt_bsum[i + 1] / n);
-                rt_blend->px[i + 2] = (uint8_t)(rt_bsum[i + 2] / n);
-            } else {
-                rt_blend->px[i + 0] = 0;
-                rt_blend->px[i + 1] = 0;
-                rt_blend->px[i + 2] = 0;
-            }
-        }
-    }
-
-    if (rt_labels_on) {
-        desenhar_texto(rt_overlay, 16, 16,
-                       alg == ALG_RM ? "RM" : "DM", 4, 255, 255, 255);
-        if (rt_blend)
-            desenhar_texto(rt_blend, 16, 16,
-                           alg == ALG_RM ? "RM" : "DM", 4, 255, 255, 255);
-    }
-
-    if (bmp_escrever(nome_img, rt_overlay) != 0)
-        fprintf(stderr, "erro ao gravar '%s'\n", nome_img);
-    else
-        printf("  imagem overlay gravada: %s\n", nome_img);
-
-    if (rt_blend_on) {
-        if (bmp_escrever(nome_blend, rt_blend) != 0)
-            fprintf(stderr, "erro ao gravar '%s'\n", nome_blend);
-        else
-            printf("  imagem blend gravada:   %s\n", nome_blend);
-    }
-
-    printf("\n  OVERLAY RT (todos os jobs, last-writer-wins)\n");
-    printf("  %-7s %16s %16s\n", "Tarefa", "escritas", "pixels_finais");
-    fprintf(rt_log, "\n---- OVERLAY RT (todos os jobs, last-writer-wins) ----\n");
-    fprintf(rt_log, "%-7s %16s %16s\n", "Tarefa", "escritas", "pixels_finais");
-    for (int i = 0; i < NTAREFAS; i++) {
-        long long esc = rt_escritas[i];
-        printf("  %-7s %16lld %16lld\n", TAREFAS[i].nome, esc, dono_final[i]);
-        fprintf(rt_log, "%-7s %16lld %16lld\n", TAREFAS[i].nome, esc, dono_final[i]);
-    }
-    printf("  pixels nunca escritos: %lld de %lld\n", nao, PIXELS);
-    fprintf(rt_log, "pixels nunca escritos: %lld de %lld\n", nao, PIXELS);
-}
-
 static void rodar_rt(int alg)
 {
     RtCtx ctx[NTAREFAS];
@@ -1400,22 +1333,8 @@ static void rodar_rt(int alg)
     rt_saida = (Imagem *)malloc(sizeof(Imagem));
     imagem_alocar(rt_saida, LARGURA, ALTURA, 20, 20, 24);
 
-    if (rt_overlay_on) {
-        rt_overlay = (Imagem *)malloc(sizeof(Imagem));
-        imagem_alocar(rt_overlay, LARGURA, ALTURA, 0, 0, 0);
-        rt_dono = (uint8_t *)malloc((size_t)PIXELS);
-        memset(rt_dono, 0xFF, (size_t)PIXELS);
-        if (rt_blend_on) {
-            rt_blend = (Imagem *)malloc(sizeof(Imagem));
-            imagem_alocar(rt_blend, LARGURA, ALTURA, 0, 0, 0);
-            rt_bsum = (uint32_t *)calloc((size_t)PIXELS * 3u,
-                                         sizeof(uint32_t));
-            rt_bcnt = (uint32_t *)calloc((size_t)PIXELS,
-                                         sizeof(uint32_t));
-        }
-        for (int i = 0; i < NTAREFAS; i++)
-            rt_escritas[i] = 0;
-    }
+    if (rt_overlay_on)
+        overlay_criar(&rt_ov, rt_blend_on, rt_labels_on);
 
     for (int i = 0; i < NTAREFAS; i++)
         rt_src[i] = &g_src[i];
@@ -1475,7 +1394,8 @@ static void rodar_rt(int alg)
     else
         printf("  imagem gravada: %s\n", nome_img);
 
-    finalizar_overlay_rt(alg);
+    overlay_finalizar(&rt_ov, alg, 1);
+    overlay_resumo(&rt_ov, rt_log, 1);
 
     printf("\n  %-7s %-10s %-14s %-12s\n", "Tarefa", "job0", "atraso_max", "pixels_job0");
     for (int i = 0; i < NTAREFAS; i++) {
@@ -1491,22 +1411,7 @@ static void rodar_rt(int alg)
 
     printf("  log: %s\n", nome_log);
 
-    if (rt_overlay) {
-        imagem_liberar(rt_overlay);
-        free(rt_overlay);
-        free(rt_dono);
-        rt_overlay = NULL;
-        rt_dono = NULL;
-    }
-    if (rt_blend) {
-        imagem_liberar(rt_blend);
-        free(rt_blend);
-        free(rt_bsum);
-        free(rt_bcnt);
-        rt_blend = NULL;
-        rt_bsum = NULL;
-        rt_bcnt = NULL;
-    }
+    overlay_liberar(&rt_ov);
 
     imagem_liberar(rt_saida);
     free(rt_saida);
