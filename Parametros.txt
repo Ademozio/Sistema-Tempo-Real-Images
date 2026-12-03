@@ -1,0 +1,33 @@
+/* ============================================================================
+ *  escalonador.c
+ *
+ *  Trabalho de Sistemas de Tempo Real
+ *  Escalonamento por prioridade fixa, preemptivo:
+ *      - Rate Monotonic  (RM)  -> prioridade pelo menor periodo
+ *      - Deadline Monotonic (DM) -> prioridade pelo menor deadline
+ *
+ *  5 tarefas, cada uma processa uma imagem 1024x768 (786432 pixels).
+ *  Cada tarefa escreve o resultado em uma celula da imagem combinada.
+ *
+ *  Dois motores de execucao:
+ *    1) simulador deterministico (tempo inteiro, exato) -> gera imagens/logs
+ *    2) modo tempo real (pthreads + SCHED_FIFO + clock_nanosleep +
+ *       CLOCK_MONOTONIC) -> executa a mesma escala no kernel PREEMPT_RT
+ *
+ *  Compilacao:  make      (ou: gcc -O2 -Wall -Wextra -std=gnu11 -pthread \
+ *                                  -o escalonador escalonador.c bmp.c -lm)
+ * ==========================================================================*/
+
+ /* ----------------------------------------------------------------------------
+ *  Parametros do trabalho
+ * --------------------------------------------------------------------------*/
+#define NTAREFAS       5
+#define LARGURA        1024
+#define ALTURA         768
+#define PIXELS         ((long long)LARGURA * ALTURA)   /* 786432 */
+#define HIPERPERIODO   1800                            /* lcm(50,40,30,45,20) */
+#define TICK_MS        10                              /* 1 unidade = 10 ms   */
+#define TICK_NS        ((long long)TICK_MS * 1000000LL)
+
+#define ALG_RM 0
+#define ALG_DM 1

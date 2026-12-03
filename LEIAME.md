@@ -1,6 +1,4 @@
 # Trabalho de Sistemas de Tempo Real — Escalonamento RM × DM
-
-**Disciplina:** Sistemas de Tempo Real — Prof. Laerte de Marque
 **Tema:** escalonamento por prioridade fixa, preemptivo, com processamento de imagens
 
 ---

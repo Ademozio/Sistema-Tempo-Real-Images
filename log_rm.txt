@@ -1,0 +1,931 @@
+================================================================
+ RM (Rate Monotonic)
+ 1 unidade de tempo = 10 ms | hiperperiodo = 1800 unidades
+ Utilizacao U = 0.9761 | limite RM (n=5) = 0.7435
+ Prioridades (0 = mais alta): TASK5=0 TASK3=1 TASK2=2 TASK4=3 TASK1=4
+================================================================
+
+
+---- Analise de Tempo de Resposta (RTA, Tindell) ----
+Tarefa  prio      T      C        D      R_max situacao
+TASK5      0     20      9      125          9       OK
+TASK3      1     30      7      100         16       OK
+TASK2      2     40      3       95         19       OK
+TASK4      3     45      8      115         55       OK
+TASK1      4     50      2       90        117    FALHA
+[t=    0] RELEASE TASK1 job#0  C=2  deadline=90
+[t=    0] RELEASE TASK2 job#0  C=3  deadline=95
+[t=    0] RELEASE TASK3 job#0  C=7  deadline=100
+[t=    0] RELEASE TASK4 job#0  C=8  deadline=115
+[t=    0] RELEASE TASK5 job#0  C=9  deadline=125
+[t=    9] DONE    TASK5 job#0  resposta=9  deadline=125  pixels=786432  checksum=4da3b4bd49
+[t=    0..9    ] RUN     TASK5 job#0  (prio 0)  9 unidade(s)
+[t=   16] DONE    TASK3 job#0  resposta=16  deadline=100  pixels=786432  checksum=5bdb7b9fae
+[t=    9..16   ] RUN     TASK3 job#0  (prio 1)  7 unidade(s)
+[t=   19] DONE    TASK2 job#0  resposta=19  deadline=95  pixels=786432  checksum=2e421a11d3a
+[t=   16..19   ] RUN     TASK2 job#0  (prio 2)  3 unidade(s)
+[t=   20] RELEASE TASK5 job#1  C=9  deadline=145
+[t=   19..20   ] RUN     TASK4 job#0  (prio 3)  1 unidade(s)
+[t=   29] DONE    TASK5 job#1  resposta=9  deadline=145  pixels=786432  checksum=4da3b4bd49
+[t=   20..29   ] RUN     TASK5 job#1  (prio 0)  9 unidade(s)
+[t=   30] RELEASE TASK3 job#1  C=7  deadline=130
+[t=   29..30   ] RUN     TASK4 job#0  (prio 3)  1 unidade(s)
+[t=   37] DONE    TASK3 job#1  resposta=7  deadline=130  pixels=786432  checksum=5bdb7b9fae
+[t=   30..37   ] RUN     TASK3 job#1  (prio 1)  7 unidade(s)
+[t=   40] RELEASE TASK2 job#1  C=3  deadline=135
+[t=   40] RELEASE TASK5 job#2  C=9  deadline=165
+[t=   37..40   ] RUN     TASK4 job#0  (prio 3)  3 unidade(s)
+[t=   45] RELEASE TASK4 job#1  C=8  deadline=160
+[t=   49] DONE    TASK5 job#2  resposta=9  deadline=165  pixels=786432  checksum=4da3b4bd49
+[t=   40..49   ] RUN     TASK5 job#2  (prio 0)  9 unidade(s)
+[t=   50] RELEASE TASK1 job#1  C=2  deadline=140
+[t=   52] DONE    TASK2 job#1  resposta=12  deadline=135  pixels=786432  checksum=2e421a11d3a
+[t=   49..52   ] RUN     TASK2 job#1  (prio 2)  3 unidade(s)
+[t=   55] DONE    TASK4 job#0  resposta=55  deadline=115  pixels=786432  checksum=d1e8532445
+[t=   52..55   ] RUN     TASK4 job#0  (prio 3)  3 unidade(s)
+[t=   60] RELEASE TASK3 job#2  C=7  deadline=160
+[t=   60] RELEASE TASK5 job#3  C=9  deadline=185
+[t=   55..60   ] RUN     TASK4 job#1  (prio 3)  5 unidade(s)
+[t=   69] DONE    TASK5 job#3  resposta=9  deadline=185  pixels=786432  checksum=4da3b4bd49
+[t=   60..69   ] RUN     TASK5 job#3  (prio 0)  9 unidade(s)
+[t=   76] DONE    TASK3 job#2  resposta=16  deadline=160  pixels=786432  checksum=5bdb7b9fae
+[t=   69..76   ] RUN     TASK3 job#2  (prio 1)  7 unidade(s)
+[t=   79] DONE    TASK4 job#1  resposta=34  deadline=160  pixels=786432  checksum=d1e8532445
+[t=   76..79   ] RUN     TASK4 job#1  (prio 3)  3 unidade(s)
+[t=   80] RELEASE TASK2 job#2  C=3  deadline=175
+[t=   80] RELEASE TASK5 job#4  C=9  deadline=205
+[t=   79..80   ] RUN     TASK1 job#0  (prio 4)  1 unidade(s)
+[t=   89] DONE    TASK5 job#4  resposta=9  deadline=205  pixels=786432  checksum=4da3b4bd49
+[t=   80..89   ] RUN     TASK5 job#4  (prio 0)  9 unidade(s)
+[t=   90] RELEASE TASK3 job#3  C=7  deadline=190
+[t=   90] RELEASE TASK4 job#2  C=8  deadline=205
+[t=   90] MISS    TASK1 job#0  deadline=90  exec=1/2  pixels=393216  -> ABORTADO
+[t=   89..90   ] RUN     TASK2 job#2  (prio 2)  1 unidade(s)
+[t=   97] DONE    TASK3 job#3  resposta=7  deadline=190  pixels=786432  checksum=5bdb7b9fae
+[t=   90..97   ] RUN     TASK3 job#3  (prio 1)  7 unidade(s)
+[t=   99] DONE    TASK2 job#2  resposta=19  deadline=175  pixels=786432  checksum=2e421a11d3a
+[t=   97..99   ] RUN     TASK2 job#2  (prio 2)  2 unidade(s)
+[t=  100] RELEASE TASK1 job#2  C=2  deadline=190
+[t=  100] RELEASE TASK5 job#5  C=9  deadline=225
+[t=   99..100  ] RUN     TASK4 job#2  (prio 3)  1 unidade(s)
+[t=  109] DONE    TASK5 job#5  resposta=9  deadline=225  pixels=786432  checksum=4da3b4bd49
+[t=  100..109  ] RUN     TASK5 job#5  (prio 0)  9 unidade(s)
+[t=  116] DONE    TASK4 job#2  resposta=26  deadline=205  pixels=786432  checksum=d1e8532445
+[t=  109..116  ] RUN     TASK4 job#2  (prio 3)  7 unidade(s)
+[t=  118] DONE    TASK1 job#1  resposta=68  deadline=140  pixels=786432  checksum=314462f32a0
+[t=  116..118  ] RUN     TASK1 job#1  (prio 4)  2 unidade(s)
+[t=  120] DONE    TASK1 job#2  resposta=20  deadline=190  pixels=786432  checksum=314462f32a0
+[t=  118..120  ] RUN     TASK1 job#2  (prio 4)  2 unidade(s)
+[t=  120] RELEASE TASK2 job#3  C=3  deadline=215
+[t=  120] RELEASE TASK3 job#4  C=7  deadline=220
+[t=  120] RELEASE TASK5 job#6  C=9  deadline=245
+[t=  129] DONE    TASK5 job#6  resposta=9  deadline=245  pixels=786432  checksum=4da3b4bd49
+[t=  120..129  ] RUN     TASK5 job#6  (prio 0)  9 unidade(s)
+[t=  135] RELEASE TASK4 job#3  C=8  deadline=250
+[t=  136] DONE    TASK3 job#4  resposta=16  deadline=220  pixels=786432  checksum=5bdb7b9fae
+[t=  129..136  ] RUN     TASK3 job#4  (prio 1)  7 unidade(s)
+[t=  139] DONE    TASK2 job#3  resposta=19  deadline=215  pixels=786432  checksum=2e421a11d3a
+[t=  136..139  ] RUN     TASK2 job#3  (prio 2)  3 unidade(s)
+[t=  140] RELEASE TASK5 job#7  C=9  deadline=265
+[t=  139..140  ] RUN     TASK4 job#3  (prio 3)  1 unidade(s)
+[t=  149] DONE    TASK5 job#7  resposta=9  deadline=265  pixels=786432  checksum=4da3b4bd49
+[t=  140..149  ] RUN     TASK5 job#7  (prio 0)  9 unidade(s)
+[t=  150] RELEASE TASK1 job#3  C=2  deadline=240
+[t=  150] RELEASE TASK3 job#5  C=7  deadline=250
+[t=  149..150  ] RUN     TASK4 job#3  (prio 3)  1 unidade(s)
+[t=  157] DONE    TASK3 job#5  resposta=7  deadline=250  pixels=786432  checksum=5bdb7b9fae
+[t=  150..157  ] RUN     TASK3 job#5  (prio 1)  7 unidade(s)
+[t=  160] RELEASE TASK2 job#4  C=3  deadline=255
+[t=  160] RELEASE TASK5 job#8  C=9  deadline=285
+[t=  157..160  ] RUN     TASK4 job#3  (prio 3)  3 unidade(s)
+[t=  169] DONE    TASK5 job#8  resposta=9  deadline=285  pixels=786432  checksum=4da3b4bd49
+[t=  160..169  ] RUN     TASK5 job#8  (prio 0)  9 unidade(s)
+[t=  172] DONE    TASK2 job#4  resposta=12  deadline=255  pixels=786432  checksum=2e421a11d3a
+[t=  169..172  ] RUN     TASK2 job#4  (prio 2)  3 unidade(s)
+[t=  175] DONE    TASK4 job#3  resposta=40  deadline=250  pixels=786432  checksum=d1e8532445
+[t=  172..175  ] RUN     TASK4 job#3  (prio 3)  3 unidade(s)
+[t=  177] DONE    TASK1 job#3  resposta=27  deadline=240  pixels=786432  checksum=314462f32a0
+[t=  175..177  ] RUN     TASK1 job#3  (prio 4)  2 unidade(s)
+[t=  180] RELEASE TASK3 job#6  C=7  deadline=280
+[t=  180] RELEASE TASK4 job#4  C=8  deadline=295
+[t=  180] RELEASE TASK5 job#9  C=9  deadline=305
+[t=  189] DONE    TASK5 job#9  resposta=9  deadline=305  pixels=786432  checksum=4da3b4bd49
+[t=  180..189  ] RUN     TASK5 job#9  (prio 0)  9 unidade(s)
+[t=  196] DONE    TASK3 job#6  resposta=16  deadline=280  pixels=786432  checksum=5bdb7b9fae
+[t=  189..196  ] RUN     TASK3 job#6  (prio 1)  7 unidade(s)
+[t=  200] RELEASE TASK1 job#4  C=2  deadline=290
+[t=  200] RELEASE TASK2 job#5  C=3  deadline=295
+[t=  200] RELEASE TASK5 job#10  C=9  deadline=325
+[t=  196..200  ] RUN     TASK4 job#4  (prio 3)  4 unidade(s)
+[t=  209] DONE    TASK5 job#10  resposta=9  deadline=325  pixels=786432  checksum=4da3b4bd49
+[t=  200..209  ] RUN     TASK5 job#10  (prio 0)  9 unidade(s)
+[t=  210] RELEASE TASK3 job#7  C=7  deadline=310
+[t=  209..210  ] RUN     TASK2 job#5  (prio 2)  1 unidade(s)
+[t=  217] DONE    TASK3 job#7  resposta=7  deadline=310  pixels=786432  checksum=5bdb7b9fae
+[t=  210..217  ] RUN     TASK3 job#7  (prio 1)  7 unidade(s)
+[t=  219] DONE    TASK2 job#5  resposta=19  deadline=295  pixels=786432  checksum=2e421a11d3a
+[t=  217..219  ] RUN     TASK2 job#5  (prio 2)  2 unidade(s)
+[t=  220] RELEASE TASK5 job#11  C=9  deadline=345
+[t=  219..220  ] RUN     TASK4 job#4  (prio 3)  1 unidade(s)
+[t=  225] RELEASE TASK4 job#5  C=8  deadline=340
+[t=  229] DONE    TASK5 job#11  resposta=9  deadline=345  pixels=786432  checksum=4da3b4bd49
+[t=  220..229  ] RUN     TASK5 job#11  (prio 0)  9 unidade(s)
+[t=  232] DONE    TASK4 job#4  resposta=52  deadline=295  pixels=786432  checksum=d1e8532445
+[t=  229..232  ] RUN     TASK4 job#4  (prio 3)  3 unidade(s)
+[t=  240] DONE    TASK4 job#5  resposta=15  deadline=340  pixels=786432  checksum=d1e8532445
+[t=  232..240  ] RUN     TASK4 job#5  (prio 3)  8 unidade(s)
+[t=  240] RELEASE TASK2 job#6  C=3  deadline=335
+[t=  240] RELEASE TASK3 job#8  C=7  deadline=340
+[t=  240] RELEASE TASK5 job#12  C=9  deadline=365
+[t=  249] DONE    TASK5 job#12  resposta=9  deadline=365  pixels=786432  checksum=4da3b4bd49
+[t=  240..249  ] RUN     TASK5 job#12  (prio 0)  9 unidade(s)
+[t=  250] RELEASE TASK1 job#5  C=2  deadline=340
+[t=  256] DONE    TASK3 job#8  resposta=16  deadline=340  pixels=786432  checksum=5bdb7b9fae
+[t=  249..256  ] RUN     TASK3 job#8  (prio 1)  7 unidade(s)
+[t=  259] DONE    TASK2 job#6  resposta=19  deadline=335  pixels=786432  checksum=2e421a11d3a
+[t=  256..259  ] RUN     TASK2 job#6  (prio 2)  3 unidade(s)
+[t=  260] RELEASE TASK5 job#13  C=9  deadline=385
+[t=  259..260  ] RUN     TASK1 job#4  (prio 4)  1 unidade(s)
+[t=  269] DONE    TASK5 job#13  resposta=9  deadline=385  pixels=786432  checksum=4da3b4bd49
+[t=  260..269  ] RUN     TASK5 job#13  (prio 0)  9 unidade(s)
+[t=  270] DONE    TASK1 job#4  resposta=70  deadline=290  pixels=786432  checksum=314462f32a0
+[t=  269..270  ] RUN     TASK1 job#4  (prio 4)  1 unidade(s)
+[t=  270] RELEASE TASK3 job#9  C=7  deadline=370
+[t=  270] RELEASE TASK4 job#6  C=8  deadline=385
+[t=  277] DONE    TASK3 job#9  resposta=7  deadline=370  pixels=786432  checksum=5bdb7b9fae
+[t=  270..277  ] RUN     TASK3 job#9  (prio 1)  7 unidade(s)
+[t=  280] RELEASE TASK2 job#7  C=3  deadline=375
+[t=  280] RELEASE TASK5 job#14  C=9  deadline=405
+[t=  277..280  ] RUN     TASK4 job#6  (prio 3)  3 unidade(s)
+[t=  289] DONE    TASK5 job#14  resposta=9  deadline=405  pixels=786432  checksum=4da3b4bd49
+[t=  280..289  ] RUN     TASK5 job#14  (prio 0)  9 unidade(s)
+[t=  292] DONE    TASK2 job#7  resposta=12  deadline=375  pixels=786432  checksum=2e421a11d3a
+[t=  289..292  ] RUN     TASK2 job#7  (prio 2)  3 unidade(s)
+[t=  297] DONE    TASK4 job#6  resposta=27  deadline=385  pixels=786432  checksum=d1e8532445
+[t=  292..297  ] RUN     TASK4 job#6  (prio 3)  5 unidade(s)
+[t=  299] DONE    TASK1 job#5  resposta=49  deadline=340  pixels=786432  checksum=314462f32a0
+[t=  297..299  ] RUN     TASK1 job#5  (prio 4)  2 unidade(s)
+[t=  300] RELEASE TASK1 job#6  C=2  deadline=390
+[t=  300] RELEASE TASK3 job#10  C=7  deadline=400
+[t=  300] RELEASE TASK5 job#15  C=9  deadline=425
+[t=  309] DONE    TASK5 job#15  resposta=9  deadline=425  pixels=786432  checksum=4da3b4bd49
+[t=  300..309  ] RUN     TASK5 job#15  (prio 0)  9 unidade(s)
+[t=  315] RELEASE TASK4 job#7  C=8  deadline=430
+[t=  316] DONE    TASK3 job#10  resposta=16  deadline=400  pixels=786432  checksum=5bdb7b9fae
+[t=  309..316  ] RUN     TASK3 job#10  (prio 1)  7 unidade(s)
+[t=  320] RELEASE TASK2 job#8  C=3  deadline=415
+[t=  320] RELEASE TASK5 job#16  C=9  deadline=445
+[t=  316..320  ] RUN     TASK4 job#7  (prio 3)  4 unidade(s)
+[t=  329] DONE    TASK5 job#16  resposta=9  deadline=445  pixels=786432  checksum=4da3b4bd49
+[t=  320..329  ] RUN     TASK5 job#16  (prio 0)  9 unidade(s)
+[t=  330] RELEASE TASK3 job#11  C=7  deadline=430
+[t=  329..330  ] RUN     TASK2 job#8  (prio 2)  1 unidade(s)
+[t=  337] DONE    TASK3 job#11  resposta=7  deadline=430  pixels=786432  checksum=5bdb7b9fae
+[t=  330..337  ] RUN     TASK3 job#11  (prio 1)  7 unidade(s)
+[t=  339] DONE    TASK2 job#8  resposta=19  deadline=415  pixels=786432  checksum=2e421a11d3a
+[t=  337..339  ] RUN     TASK2 job#8  (prio 2)  2 unidade(s)
+[t=  340] RELEASE TASK5 job#17  C=9  deadline=465
+[t=  339..340  ] RUN     TASK4 job#7  (prio 3)  1 unidade(s)
+[t=  349] DONE    TASK5 job#17  resposta=9  deadline=465  pixels=786432  checksum=4da3b4bd49
+[t=  340..349  ] RUN     TASK5 job#17  (prio 0)  9 unidade(s)
+[t=  350] RELEASE TASK1 job#7  C=2  deadline=440
+[t=  352] DONE    TASK4 job#7  resposta=37  deadline=430  pixels=786432  checksum=d1e8532445
+[t=  349..352  ] RUN     TASK4 job#7  (prio 3)  3 unidade(s)
+[t=  354] DONE    TASK1 job#6  resposta=54  deadline=390  pixels=786432  checksum=314462f32a0
+[t=  352..354  ] RUN     TASK1 job#6  (prio 4)  2 unidade(s)
+[t=  356] DONE    TASK1 job#7  resposta=6  deadline=440  pixels=786432  checksum=314462f32a0
+[t=  354..356  ] RUN     TASK1 job#7  (prio 4)  2 unidade(s)
+[t=  360] RELEASE TASK2 job#9  C=3  deadline=455
+[t=  360] RELEASE TASK3 job#12  C=7  deadline=460
+[t=  360] RELEASE TASK4 job#8  C=8  deadline=475
+[t=  360] RELEASE TASK5 job#18  C=9  deadline=485
+[t=  369] DONE    TASK5 job#18  resposta=9  deadline=485  pixels=786432  checksum=4da3b4bd49
+[t=  360..369  ] RUN     TASK5 job#18  (prio 0)  9 unidade(s)
+[t=  376] DONE    TASK3 job#12  resposta=16  deadline=460  pixels=786432  checksum=5bdb7b9fae
+[t=  369..376  ] RUN     TASK3 job#12  (prio 1)  7 unidade(s)
+[t=  379] DONE    TASK2 job#9  resposta=19  deadline=455  pixels=786432  checksum=2e421a11d3a
+[t=  376..379  ] RUN     TASK2 job#9  (prio 2)  3 unidade(s)
+[t=  380] RELEASE TASK5 job#19  C=9  deadline=505
+[t=  379..380  ] RUN     TASK4 job#8  (prio 3)  1 unidade(s)
+[t=  389] DONE    TASK5 job#19  resposta=9  deadline=505  pixels=786432  checksum=4da3b4bd49
+[t=  380..389  ] RUN     TASK5 job#19  (prio 0)  9 unidade(s)
+[t=  390] RELEASE TASK3 job#13  C=7  deadline=490
+[t=  389..390  ] RUN     TASK4 job#8  (prio 3)  1 unidade(s)
+[t=  397] DONE    TASK3 job#13  resposta=7  deadline=490  pixels=786432  checksum=5bdb7b9fae
+[t=  390..397  ] RUN     TASK3 job#13  (prio 1)  7 unidade(s)
+[t=  400] RELEASE TASK1 job#8  C=2  deadline=490
+[t=  400] RELEASE TASK2 job#10  C=3  deadline=495
+[t=  400] RELEASE TASK5 job#20  C=9  deadline=525
+[t=  397..400  ] RUN     TASK4 job#8  (prio 3)  3 unidade(s)
+[t=  405] RELEASE TASK4 job#9  C=8  deadline=520
+[t=  409] DONE    TASK5 job#20  resposta=9  deadline=525  pixels=786432  checksum=4da3b4bd49
+[t=  400..409  ] RUN     TASK5 job#20  (prio 0)  9 unidade(s)
+[t=  412] DONE    TASK2 job#10  resposta=12  deadline=495  pixels=786432  checksum=2e421a11d3a
+[t=  409..412  ] RUN     TASK2 job#10  (prio 2)  3 unidade(s)
+[t=  415] DONE    TASK4 job#8  resposta=55  deadline=475  pixels=786432  checksum=d1e8532445
+[t=  412..415  ] RUN     TASK4 job#8  (prio 3)  3 unidade(s)
+[t=  420] RELEASE TASK3 job#14  C=7  deadline=520
+[t=  420] RELEASE TASK5 job#21  C=9  deadline=545
+[t=  415..420  ] RUN     TASK4 job#9  (prio 3)  5 unidade(s)
+[t=  429] DONE    TASK5 job#21  resposta=9  deadline=545  pixels=786432  checksum=4da3b4bd49
+[t=  420..429  ] RUN     TASK5 job#21  (prio 0)  9 unidade(s)
+[t=  436] DONE    TASK3 job#14  resposta=16  deadline=520  pixels=786432  checksum=5bdb7b9fae
+[t=  429..436  ] RUN     TASK3 job#14  (prio 1)  7 unidade(s)
+[t=  439] DONE    TASK4 job#9  resposta=34  deadline=520  pixels=786432  checksum=d1e8532445
+[t=  436..439  ] RUN     TASK4 job#9  (prio 3)  3 unidade(s)
+[t=  440] RELEASE TASK2 job#11  C=3  deadline=535
+[t=  440] RELEASE TASK5 job#22  C=9  deadline=565
+[t=  439..440  ] RUN     TASK1 job#8  (prio 4)  1 unidade(s)
+[t=  449] DONE    TASK5 job#22  resposta=9  deadline=565  pixels=786432  checksum=4da3b4bd49
+[t=  440..449  ] RUN     TASK5 job#22  (prio 0)  9 unidade(s)
+[t=  450] RELEASE TASK1 job#9  C=2  deadline=540
+[t=  450] RELEASE TASK3 job#15  C=7  deadline=550
+[t=  450] RELEASE TASK4 job#10  C=8  deadline=565
+[t=  449..450  ] RUN     TASK2 job#11  (prio 2)  1 unidade(s)
+[t=  457] DONE    TASK3 job#15  resposta=7  deadline=550  pixels=786432  checksum=5bdb7b9fae
+[t=  450..457  ] RUN     TASK3 job#15  (prio 1)  7 unidade(s)
+[t=  459] DONE    TASK2 job#11  resposta=19  deadline=535  pixels=786432  checksum=2e421a11d3a
+[t=  457..459  ] RUN     TASK2 job#11  (prio 2)  2 unidade(s)
+[t=  460] RELEASE TASK5 job#23  C=9  deadline=585
+[t=  459..460  ] RUN     TASK4 job#10  (prio 3)  1 unidade(s)
+[t=  469] DONE    TASK5 job#23  resposta=9  deadline=585  pixels=786432  checksum=4da3b4bd49
+[t=  460..469  ] RUN     TASK5 job#23  (prio 0)  9 unidade(s)
+[t=  476] DONE    TASK4 job#10  resposta=26  deadline=565  pixels=786432  checksum=d1e8532445
+[t=  469..476  ] RUN     TASK4 job#10  (prio 3)  7 unidade(s)
+[t=  477] DONE    TASK1 job#8  resposta=77  deadline=490  pixels=786432  checksum=314462f32a0
+[t=  476..477  ] RUN     TASK1 job#8  (prio 4)  1 unidade(s)
+[t=  479] DONE    TASK1 job#9  resposta=29  deadline=540  pixels=786432  checksum=314462f32a0
+[t=  477..479  ] RUN     TASK1 job#9  (prio 4)  2 unidade(s)
+[t=  480] RELEASE TASK2 job#12  C=3  deadline=575
+[t=  480] RELEASE TASK3 job#16  C=7  deadline=580
+[t=  480] RELEASE TASK5 job#24  C=9  deadline=605
+[t=  489] DONE    TASK5 job#24  resposta=9  deadline=605  pixels=786432  checksum=4da3b4bd49
+[t=  480..489  ] RUN     TASK5 job#24  (prio 0)  9 unidade(s)
+[t=  495] RELEASE TASK4 job#11  C=8  deadline=610
+[t=  496] DONE    TASK3 job#16  resposta=16  deadline=580  pixels=786432  checksum=5bdb7b9fae
+[t=  489..496  ] RUN     TASK3 job#16  (prio 1)  7 unidade(s)
+[t=  499] DONE    TASK2 job#12  resposta=19  deadline=575  pixels=786432  checksum=2e421a11d3a
+[t=  496..499  ] RUN     TASK2 job#12  (prio 2)  3 unidade(s)
+[t=  500] RELEASE TASK1 job#10  C=2  deadline=590
+[t=  500] RELEASE TASK5 job#25  C=9  deadline=625
+[t=  499..500  ] RUN     TASK4 job#11  (prio 3)  1 unidade(s)
+[t=  509] DONE    TASK5 job#25  resposta=9  deadline=625  pixels=786432  checksum=4da3b4bd49
+[t=  500..509  ] RUN     TASK5 job#25  (prio 0)  9 unidade(s)
+[t=  510] RELEASE TASK3 job#17  C=7  deadline=610
+[t=  509..510  ] RUN     TASK4 job#11  (prio 3)  1 unidade(s)
+[t=  517] DONE    TASK3 job#17  resposta=7  deadline=610  pixels=786432  checksum=5bdb7b9fae
+[t=  510..517  ] RUN     TASK3 job#17  (prio 1)  7 unidade(s)
+[t=  520] RELEASE TASK2 job#13  C=3  deadline=615
+[t=  520] RELEASE TASK5 job#26  C=9  deadline=645
+[t=  517..520  ] RUN     TASK4 job#11  (prio 3)  3 unidade(s)
+[t=  529] DONE    TASK5 job#26  resposta=9  deadline=645  pixels=786432  checksum=4da3b4bd49
+[t=  520..529  ] RUN     TASK5 job#26  (prio 0)  9 unidade(s)
+[t=  532] DONE    TASK2 job#13  resposta=12  deadline=615  pixels=786432  checksum=2e421a11d3a
+[t=  529..532  ] RUN     TASK2 job#13  (prio 2)  3 unidade(s)
+[t=  535] DONE    TASK4 job#11  resposta=40  deadline=610  pixels=786432  checksum=d1e8532445
+[t=  532..535  ] RUN     TASK4 job#11  (prio 3)  3 unidade(s)
+[t=  537] DONE    TASK1 job#10  resposta=37  deadline=590  pixels=786432  checksum=314462f32a0
+[t=  535..537  ] RUN     TASK1 job#10  (prio 4)  2 unidade(s)
+[t=  540] RELEASE TASK3 job#18  C=7  deadline=640
+[t=  540] RELEASE TASK4 job#12  C=8  deadline=655
+[t=  540] RELEASE TASK5 job#27  C=9  deadline=665
+[t=  549] DONE    TASK5 job#27  resposta=9  deadline=665  pixels=786432  checksum=4da3b4bd49
+[t=  540..549  ] RUN     TASK5 job#27  (prio 0)  9 unidade(s)
+[t=  550] RELEASE TASK1 job#11  C=2  deadline=640
+[t=  556] DONE    TASK3 job#18  resposta=16  deadline=640  pixels=786432  checksum=5bdb7b9fae
+[t=  549..556  ] RUN     TASK3 job#18  (prio 1)  7 unidade(s)
+[t=  560] RELEASE TASK2 job#14  C=3  deadline=655
+[t=  560] RELEASE TASK5 job#28  C=9  deadline=685
+[t=  556..560  ] RUN     TASK4 job#12  (prio 3)  4 unidade(s)
+[t=  569] DONE    TASK5 job#28  resposta=9  deadline=685  pixels=786432  checksum=4da3b4bd49
+[t=  560..569  ] RUN     TASK5 job#28  (prio 0)  9 unidade(s)
+[t=  570] RELEASE TASK3 job#19  C=7  deadline=670
+[t=  569..570  ] RUN     TASK2 job#14  (prio 2)  1 unidade(s)
+[t=  577] DONE    TASK3 job#19  resposta=7  deadline=670  pixels=786432  checksum=5bdb7b9fae
+[t=  570..577  ] RUN     TASK3 job#19  (prio 1)  7 unidade(s)
+[t=  579] DONE    TASK2 job#14  resposta=19  deadline=655  pixels=786432  checksum=2e421a11d3a
+[t=  577..579  ] RUN     TASK2 job#14  (prio 2)  2 unidade(s)
+[t=  580] RELEASE TASK5 job#29  C=9  deadline=705
+[t=  579..580  ] RUN     TASK4 job#12  (prio 3)  1 unidade(s)
+[t=  585] RELEASE TASK4 job#13  C=8  deadline=700
+[t=  589] DONE    TASK5 job#29  resposta=9  deadline=705  pixels=786432  checksum=4da3b4bd49
+[t=  580..589  ] RUN     TASK5 job#29  (prio 0)  9 unidade(s)
+[t=  592] DONE    TASK4 job#12  resposta=52  deadline=655  pixels=786432  checksum=d1e8532445
+[t=  589..592  ] RUN     TASK4 job#12  (prio 3)  3 unidade(s)
+[t=  600] DONE    TASK4 job#13  resposta=15  deadline=700  pixels=786432  checksum=d1e8532445
+[t=  592..600  ] RUN     TASK4 job#13  (prio 3)  8 unidade(s)
+[t=  600] RELEASE TASK1 job#12  C=2  deadline=690
+[t=  600] RELEASE TASK2 job#15  C=3  deadline=695
+[t=  600] RELEASE TASK3 job#20  C=7  deadline=700
+[t=  600] RELEASE TASK5 job#30  C=9  deadline=725
+[t=  609] DONE    TASK5 job#30  resposta=9  deadline=725  pixels=786432  checksum=4da3b4bd49
+[t=  600..609  ] RUN     TASK5 job#30  (prio 0)  9 unidade(s)
+[t=  616] DONE    TASK3 job#20  resposta=16  deadline=700  pixels=786432  checksum=5bdb7b9fae
+[t=  609..616  ] RUN     TASK3 job#20  (prio 1)  7 unidade(s)
+[t=  619] DONE    TASK2 job#15  resposta=19  deadline=695  pixels=786432  checksum=2e421a11d3a
+[t=  616..619  ] RUN     TASK2 job#15  (prio 2)  3 unidade(s)
+[t=  620] RELEASE TASK5 job#31  C=9  deadline=745
+[t=  619..620  ] RUN     TASK1 job#11  (prio 4)  1 unidade(s)
+[t=  629] DONE    TASK5 job#31  resposta=9  deadline=745  pixels=786432  checksum=4da3b4bd49
+[t=  620..629  ] RUN     TASK5 job#31  (prio 0)  9 unidade(s)
+[t=  630] DONE    TASK1 job#11  resposta=80  deadline=640  pixels=786432  checksum=314462f32a0
+[t=  629..630  ] RUN     TASK1 job#11  (prio 4)  1 unidade(s)
+[t=  630] RELEASE TASK3 job#21  C=7  deadline=730
+[t=  630] RELEASE TASK4 job#14  C=8  deadline=745
+[t=  637] DONE    TASK3 job#21  resposta=7  deadline=730  pixels=786432  checksum=5bdb7b9fae
+[t=  630..637  ] RUN     TASK3 job#21  (prio 1)  7 unidade(s)
+[t=  640] RELEASE TASK2 job#16  C=3  deadline=735
+[t=  640] RELEASE TASK5 job#32  C=9  deadline=765
+[t=  637..640  ] RUN     TASK4 job#14  (prio 3)  3 unidade(s)
+[t=  649] DONE    TASK5 job#32  resposta=9  deadline=765  pixels=786432  checksum=4da3b4bd49
+[t=  640..649  ] RUN     TASK5 job#32  (prio 0)  9 unidade(s)
+[t=  650] RELEASE TASK1 job#13  C=2  deadline=740
+[t=  652] DONE    TASK2 job#16  resposta=12  deadline=735  pixels=786432  checksum=2e421a11d3a
+[t=  649..652  ] RUN     TASK2 job#16  (prio 2)  3 unidade(s)
+[t=  657] DONE    TASK4 job#14  resposta=27  deadline=745  pixels=786432  checksum=d1e8532445
+[t=  652..657  ] RUN     TASK4 job#14  (prio 3)  5 unidade(s)
+[t=  659] DONE    TASK1 job#12  resposta=59  deadline=690  pixels=786432  checksum=314462f32a0
+[t=  657..659  ] RUN     TASK1 job#12  (prio 4)  2 unidade(s)
+[t=  660] RELEASE TASK3 job#22  C=7  deadline=760
+[t=  660] RELEASE TASK5 job#33  C=9  deadline=785
+[t=  659..660  ] RUN     TASK1 job#13  (prio 4)  1 unidade(s)
+[t=  669] DONE    TASK5 job#33  resposta=9  deadline=785  pixels=786432  checksum=4da3b4bd49
+[t=  660..669  ] RUN     TASK5 job#33  (prio 0)  9 unidade(s)
+[t=  675] RELEASE TASK4 job#15  C=8  deadline=790
+[t=  676] DONE    TASK3 job#22  resposta=16  deadline=760  pixels=786432  checksum=5bdb7b9fae
+[t=  669..676  ] RUN     TASK3 job#22  (prio 1)  7 unidade(s)
+[t=  680] RELEASE TASK2 job#17  C=3  deadline=775
+[t=  680] RELEASE TASK5 job#34  C=9  deadline=805
+[t=  676..680  ] RUN     TASK4 job#15  (prio 3)  4 unidade(s)
+[t=  689] DONE    TASK5 job#34  resposta=9  deadline=805  pixels=786432  checksum=4da3b4bd49
+[t=  680..689  ] RUN     TASK5 job#34  (prio 0)  9 unidade(s)
+[t=  690] RELEASE TASK3 job#23  C=7  deadline=790
+[t=  689..690  ] RUN     TASK2 job#17  (prio 2)  1 unidade(s)
+[t=  697] DONE    TASK3 job#23  resposta=7  deadline=790  pixels=786432  checksum=5bdb7b9fae
+[t=  690..697  ] RUN     TASK3 job#23  (prio 1)  7 unidade(s)
+[t=  699] DONE    TASK2 job#17  resposta=19  deadline=775  pixels=786432  checksum=2e421a11d3a
+[t=  697..699  ] RUN     TASK2 job#17  (prio 2)  2 unidade(s)
+[t=  700] RELEASE TASK1 job#14  C=2  deadline=790
+[t=  700] RELEASE TASK5 job#35  C=9  deadline=825
+[t=  699..700  ] RUN     TASK4 job#15  (prio 3)  1 unidade(s)
+[t=  709] DONE    TASK5 job#35  resposta=9  deadline=825  pixels=786432  checksum=4da3b4bd49
+[t=  700..709  ] RUN     TASK5 job#35  (prio 0)  9 unidade(s)
+[t=  712] DONE    TASK4 job#15  resposta=37  deadline=790  pixels=786432  checksum=d1e8532445
+[t=  709..712  ] RUN     TASK4 job#15  (prio 3)  3 unidade(s)
+[t=  713] DONE    TASK1 job#13  resposta=63  deadline=740  pixels=786432  checksum=314462f32a0
+[t=  712..713  ] RUN     TASK1 job#13  (prio 4)  1 unidade(s)
+[t=  715] DONE    TASK1 job#14  resposta=15  deadline=790  pixels=786432  checksum=314462f32a0
+[t=  713..715  ] RUN     TASK1 job#14  (prio 4)  2 unidade(s)
+[t=  720] RELEASE TASK2 job#18  C=3  deadline=815
+[t=  720] RELEASE TASK3 job#24  C=7  deadline=820
+[t=  720] RELEASE TASK4 job#16  C=8  deadline=835
+[t=  720] RELEASE TASK5 job#36  C=9  deadline=845
+[t=  729] DONE    TASK5 job#36  resposta=9  deadline=845  pixels=786432  checksum=4da3b4bd49
+[t=  720..729  ] RUN     TASK5 job#36  (prio 0)  9 unidade(s)
+[t=  736] DONE    TASK3 job#24  resposta=16  deadline=820  pixels=786432  checksum=5bdb7b9fae
+[t=  729..736  ] RUN     TASK3 job#24  (prio 1)  7 unidade(s)
+[t=  739] DONE    TASK2 job#18  resposta=19  deadline=815  pixels=786432  checksum=2e421a11d3a
+[t=  736..739  ] RUN     TASK2 job#18  (prio 2)  3 unidade(s)
+[t=  740] RELEASE TASK5 job#37  C=9  deadline=865
+[t=  739..740  ] RUN     TASK4 job#16  (prio 3)  1 unidade(s)
+[t=  749] DONE    TASK5 job#37  resposta=9  deadline=865  pixels=786432  checksum=4da3b4bd49
+[t=  740..749  ] RUN     TASK5 job#37  (prio 0)  9 unidade(s)
+[t=  750] RELEASE TASK1 job#15  C=2  deadline=840
+[t=  750] RELEASE TASK3 job#25  C=7  deadline=850
+[t=  749..750  ] RUN     TASK4 job#16  (prio 3)  1 unidade(s)
+[t=  757] DONE    TASK3 job#25  resposta=7  deadline=850  pixels=786432  checksum=5bdb7b9fae
+[t=  750..757  ] RUN     TASK3 job#25  (prio 1)  7 unidade(s)
+[t=  760] RELEASE TASK2 job#19  C=3  deadline=855
+[t=  760] RELEASE TASK5 job#38  C=9  deadline=885
+[t=  757..760  ] RUN     TASK4 job#16  (prio 3)  3 unidade(s)
+[t=  765] RELEASE TASK4 job#17  C=8  deadline=880
+[t=  769] DONE    TASK5 job#38  resposta=9  deadline=885  pixels=786432  checksum=4da3b4bd49
+[t=  760..769  ] RUN     TASK5 job#38  (prio 0)  9 unidade(s)
+[t=  772] DONE    TASK2 job#19  resposta=12  deadline=855  pixels=786432  checksum=2e421a11d3a
+[t=  769..772  ] RUN     TASK2 job#19  (prio 2)  3 unidade(s)
+[t=  775] DONE    TASK4 job#16  resposta=55  deadline=835  pixels=786432  checksum=d1e8532445
+[t=  772..775  ] RUN     TASK4 job#16  (prio 3)  3 unidade(s)
+[t=  780] RELEASE TASK3 job#26  C=7  deadline=880
+[t=  780] RELEASE TASK5 job#39  C=9  deadline=905
+[t=  775..780  ] RUN     TASK4 job#17  (prio 3)  5 unidade(s)
+[t=  789] DONE    TASK5 job#39  resposta=9  deadline=905  pixels=786432  checksum=4da3b4bd49
+[t=  780..789  ] RUN     TASK5 job#39  (prio 0)  9 unidade(s)
+[t=  796] DONE    TASK3 job#26  resposta=16  deadline=880  pixels=786432  checksum=5bdb7b9fae
+[t=  789..796  ] RUN     TASK3 job#26  (prio 1)  7 unidade(s)
+[t=  799] DONE    TASK4 job#17  resposta=34  deadline=880  pixels=786432  checksum=d1e8532445
+[t=  796..799  ] RUN     TASK4 job#17  (prio 3)  3 unidade(s)
+[t=  800] RELEASE TASK1 job#16  C=2  deadline=890
+[t=  800] RELEASE TASK2 job#20  C=3  deadline=895
+[t=  800] RELEASE TASK5 job#40  C=9  deadline=925
+[t=  799..800  ] RUN     TASK1 job#15  (prio 4)  1 unidade(s)
+[t=  809] DONE    TASK5 job#40  resposta=9  deadline=925  pixels=786432  checksum=4da3b4bd49
+[t=  800..809  ] RUN     TASK5 job#40  (prio 0)  9 unidade(s)
+[t=  810] RELEASE TASK3 job#27  C=7  deadline=910
+[t=  810] RELEASE TASK4 job#18  C=8  deadline=925
+[t=  809..810  ] RUN     TASK2 job#20  (prio 2)  1 unidade(s)
+[t=  817] DONE    TASK3 job#27  resposta=7  deadline=910  pixels=786432  checksum=5bdb7b9fae
+[t=  810..817  ] RUN     TASK3 job#27  (prio 1)  7 unidade(s)
+[t=  819] DONE    TASK2 job#20  resposta=19  deadline=895  pixels=786432  checksum=2e421a11d3a
+[t=  817..819  ] RUN     TASK2 job#20  (prio 2)  2 unidade(s)
+[t=  820] RELEASE TASK5 job#41  C=9  deadline=945
+[t=  819..820  ] RUN     TASK4 job#18  (prio 3)  1 unidade(s)
+[t=  829] DONE    TASK5 job#41  resposta=9  deadline=945  pixels=786432  checksum=4da3b4bd49
+[t=  820..829  ] RUN     TASK5 job#41  (prio 0)  9 unidade(s)
+[t=  836] DONE    TASK4 job#18  resposta=26  deadline=925  pixels=786432  checksum=d1e8532445
+[t=  829..836  ] RUN     TASK4 job#18  (prio 3)  7 unidade(s)
+[t=  837] DONE    TASK1 job#15  resposta=87  deadline=840  pixels=786432  checksum=314462f32a0
+[t=  836..837  ] RUN     TASK1 job#15  (prio 4)  1 unidade(s)
+[t=  839] DONE    TASK1 job#16  resposta=39  deadline=890  pixels=786432  checksum=314462f32a0
+[t=  837..839  ] RUN     TASK1 job#16  (prio 4)  2 unidade(s)
+[t=  840] RELEASE TASK2 job#21  C=3  deadline=935
+[t=  840] RELEASE TASK3 job#28  C=7  deadline=940
+[t=  840] RELEASE TASK5 job#42  C=9  deadline=965
+[t=  849] DONE    TASK5 job#42  resposta=9  deadline=965  pixels=786432  checksum=4da3b4bd49
+[t=  840..849  ] RUN     TASK5 job#42  (prio 0)  9 unidade(s)
+[t=  850] RELEASE TASK1 job#17  C=2  deadline=940
+[t=  855] RELEASE TASK4 job#19  C=8  deadline=970
+[t=  856] DONE    TASK3 job#28  resposta=16  deadline=940  pixels=786432  checksum=5bdb7b9fae
+[t=  849..856  ] RUN     TASK3 job#28  (prio 1)  7 unidade(s)
+[t=  859] DONE    TASK2 job#21  resposta=19  deadline=935  pixels=786432  checksum=2e421a11d3a
+[t=  856..859  ] RUN     TASK2 job#21  (prio 2)  3 unidade(s)
+[t=  860] RELEASE TASK5 job#43  C=9  deadline=985
+[t=  859..860  ] RUN     TASK4 job#19  (prio 3)  1 unidade(s)
+[t=  869] DONE    TASK5 job#43  resposta=9  deadline=985  pixels=786432  checksum=4da3b4bd49
+[t=  860..869  ] RUN     TASK5 job#43  (prio 0)  9 unidade(s)
+[t=  870] RELEASE TASK3 job#29  C=7  deadline=970
+[t=  869..870  ] RUN     TASK4 job#19  (prio 3)  1 unidade(s)
+[t=  877] DONE    TASK3 job#29  resposta=7  deadline=970  pixels=786432  checksum=5bdb7b9fae
+[t=  870..877  ] RUN     TASK3 job#29  (prio 1)  7 unidade(s)
+[t=  880] RELEASE TASK2 job#22  C=3  deadline=975
+[t=  880] RELEASE TASK5 job#44  C=9  deadline=1005
+[t=  877..880  ] RUN     TASK4 job#19  (prio 3)  3 unidade(s)
+[t=  889] DONE    TASK5 job#44  resposta=9  deadline=1005  pixels=786432  checksum=4da3b4bd49
+[t=  880..889  ] RUN     TASK5 job#44  (prio 0)  9 unidade(s)
+[t=  892] DONE    TASK2 job#22  resposta=12  deadline=975  pixels=786432  checksum=2e421a11d3a
+[t=  889..892  ] RUN     TASK2 job#22  (prio 2)  3 unidade(s)
+[t=  895] DONE    TASK4 job#19  resposta=40  deadline=970  pixels=786432  checksum=d1e8532445
+[t=  892..895  ] RUN     TASK4 job#19  (prio 3)  3 unidade(s)
+[t=  897] DONE    TASK1 job#17  resposta=47  deadline=940  pixels=786432  checksum=314462f32a0
+[t=  895..897  ] RUN     TASK1 job#17  (prio 4)  2 unidade(s)
+[t=  900] RELEASE TASK1 job#18  C=2  deadline=990
+[t=  900] RELEASE TASK3 job#30  C=7  deadline=1000
+[t=  900] RELEASE TASK4 job#20  C=8  deadline=1015
+[t=  900] RELEASE TASK5 job#45  C=9  deadline=1025
+[t=  909] DONE    TASK5 job#45  resposta=9  deadline=1025  pixels=786432  checksum=4da3b4bd49
+[t=  900..909  ] RUN     TASK5 job#45  (prio 0)  9 unidade(s)
+[t=  916] DONE    TASK3 job#30  resposta=16  deadline=1000  pixels=786432  checksum=5bdb7b9fae
+[t=  909..916  ] RUN     TASK3 job#30  (prio 1)  7 unidade(s)
+[t=  920] RELEASE TASK2 job#23  C=3  deadline=1015
+[t=  920] RELEASE TASK5 job#46  C=9  deadline=1045
+[t=  916..920  ] RUN     TASK4 job#20  (prio 3)  4 unidade(s)
+[t=  929] DONE    TASK5 job#46  resposta=9  deadline=1045  pixels=786432  checksum=4da3b4bd49
+[t=  920..929  ] RUN     TASK5 job#46  (prio 0)  9 unidade(s)
+[t=  930] RELEASE TASK3 job#31  C=7  deadline=1030
+[t=  929..930  ] RUN     TASK2 job#23  (prio 2)  1 unidade(s)
+[t=  937] DONE    TASK3 job#31  resposta=7  deadline=1030  pixels=786432  checksum=5bdb7b9fae
+[t=  930..937  ] RUN     TASK3 job#31  (prio 1)  7 unidade(s)
+[t=  939] DONE    TASK2 job#23  resposta=19  deadline=1015  pixels=786432  checksum=2e421a11d3a
+[t=  937..939  ] RUN     TASK2 job#23  (prio 2)  2 unidade(s)
+[t=  940] RELEASE TASK5 job#47  C=9  deadline=1065
+[t=  939..940  ] RUN     TASK4 job#20  (prio 3)  1 unidade(s)
+[t=  945] RELEASE TASK4 job#21  C=8  deadline=1060
+[t=  949] DONE    TASK5 job#47  resposta=9  deadline=1065  pixels=786432  checksum=4da3b4bd49
+[t=  940..949  ] RUN     TASK5 job#47  (prio 0)  9 unidade(s)
+[t=  950] RELEASE TASK1 job#19  C=2  deadline=1040
+[t=  952] DONE    TASK4 job#20  resposta=52  deadline=1015  pixels=786432  checksum=d1e8532445
+[t=  949..952  ] RUN     TASK4 job#20  (prio 3)  3 unidade(s)
+[t=  960] DONE    TASK4 job#21  resposta=15  deadline=1060  pixels=786432  checksum=d1e8532445
+[t=  952..960  ] RUN     TASK4 job#21  (prio 3)  8 unidade(s)
+[t=  960] RELEASE TASK2 job#24  C=3  deadline=1055
+[t=  960] RELEASE TASK3 job#32  C=7  deadline=1060
+[t=  960] RELEASE TASK5 job#48  C=9  deadline=1085
+[t=  969] DONE    TASK5 job#48  resposta=9  deadline=1085  pixels=786432  checksum=4da3b4bd49
+[t=  960..969  ] RUN     TASK5 job#48  (prio 0)  9 unidade(s)
+[t=  976] DONE    TASK3 job#32  resposta=16  deadline=1060  pixels=786432  checksum=5bdb7b9fae
+[t=  969..976  ] RUN     TASK3 job#32  (prio 1)  7 unidade(s)
+[t=  979] DONE    TASK2 job#24  resposta=19  deadline=1055  pixels=786432  checksum=2e421a11d3a
+[t=  976..979  ] RUN     TASK2 job#24  (prio 2)  3 unidade(s)
+[t=  980] RELEASE TASK5 job#49  C=9  deadline=1105
+[t=  979..980  ] RUN     TASK1 job#18  (prio 4)  1 unidade(s)
+[t=  989] DONE    TASK5 job#49  resposta=9  deadline=1105  pixels=786432  checksum=4da3b4bd49
+[t=  980..989  ] RUN     TASK5 job#49  (prio 0)  9 unidade(s)
+[t=  990] DONE    TASK1 job#18  resposta=90  deadline=990  pixels=786432  checksum=314462f32a0
+[t=  989..990  ] RUN     TASK1 job#18  (prio 4)  1 unidade(s)
+[t=  990] RELEASE TASK3 job#33  C=7  deadline=1090
+[t=  990] RELEASE TASK4 job#22  C=8  deadline=1105
+[t=  997] DONE    TASK3 job#33  resposta=7  deadline=1090  pixels=786432  checksum=5bdb7b9fae
+[t=  990..997  ] RUN     TASK3 job#33  (prio 1)  7 unidade(s)
+[t= 1000] RELEASE TASK1 job#20  C=2  deadline=1090
+[t= 1000] RELEASE TASK2 job#25  C=3  deadline=1095
+[t= 1000] RELEASE TASK5 job#50  C=9  deadline=1125
+[t=  997..1000 ] RUN     TASK4 job#22  (prio 3)  3 unidade(s)
+[t= 1009] DONE    TASK5 job#50  resposta=9  deadline=1125  pixels=786432  checksum=4da3b4bd49
+[t= 1000..1009 ] RUN     TASK5 job#50  (prio 0)  9 unidade(s)
+[t= 1012] DONE    TASK2 job#25  resposta=12  deadline=1095  pixels=786432  checksum=2e421a11d3a
+[t= 1009..1012 ] RUN     TASK2 job#25  (prio 2)  3 unidade(s)
+[t= 1017] DONE    TASK4 job#22  resposta=27  deadline=1105  pixels=786432  checksum=d1e8532445
+[t= 1012..1017 ] RUN     TASK4 job#22  (prio 3)  5 unidade(s)
+[t= 1019] DONE    TASK1 job#19  resposta=69  deadline=1040  pixels=786432  checksum=314462f32a0
+[t= 1017..1019 ] RUN     TASK1 job#19  (prio 4)  2 unidade(s)
+[t= 1020] RELEASE TASK3 job#34  C=7  deadline=1120
+[t= 1020] RELEASE TASK5 job#51  C=9  deadline=1145
+[t= 1019..1020 ] RUN     TASK1 job#20  (prio 4)  1 unidade(s)
+[t= 1029] DONE    TASK5 job#51  resposta=9  deadline=1145  pixels=786432  checksum=4da3b4bd49
+[t= 1020..1029 ] RUN     TASK5 job#51  (prio 0)  9 unidade(s)
+[t= 1035] RELEASE TASK4 job#23  C=8  deadline=1150
+[t= 1036] DONE    TASK3 job#34  resposta=16  deadline=1120  pixels=786432  checksum=5bdb7b9fae
+[t= 1029..1036 ] RUN     TASK3 job#34  (prio 1)  7 unidade(s)
+[t= 1040] RELEASE TASK2 job#26  C=3  deadline=1135
+[t= 1040] RELEASE TASK5 job#52  C=9  deadline=1165
+[t= 1036..1040 ] RUN     TASK4 job#23  (prio 3)  4 unidade(s)
+[t= 1049] DONE    TASK5 job#52  resposta=9  deadline=1165  pixels=786432  checksum=4da3b4bd49
+[t= 1040..1049 ] RUN     TASK5 job#52  (prio 0)  9 unidade(s)
+[t= 1050] RELEASE TASK1 job#21  C=2  deadline=1140
+[t= 1050] RELEASE TASK3 job#35  C=7  deadline=1150
+[t= 1049..1050 ] RUN     TASK2 job#26  (prio 2)  1 unidade(s)
+[t= 1057] DONE    TASK3 job#35  resposta=7  deadline=1150  pixels=786432  checksum=5bdb7b9fae
+[t= 1050..1057 ] RUN     TASK3 job#35  (prio 1)  7 unidade(s)
+[t= 1059] DONE    TASK2 job#26  resposta=19  deadline=1135  pixels=786432  checksum=2e421a11d3a
+[t= 1057..1059 ] RUN     TASK2 job#26  (prio 2)  2 unidade(s)
+[t= 1060] RELEASE TASK5 job#53  C=9  deadline=1185
+[t= 1059..1060 ] RUN     TASK4 job#23  (prio 3)  1 unidade(s)
+[t= 1069] DONE    TASK5 job#53  resposta=9  deadline=1185  pixels=786432  checksum=4da3b4bd49
+[t= 1060..1069 ] RUN     TASK5 job#53  (prio 0)  9 unidade(s)
+[t= 1072] DONE    TASK4 job#23  resposta=37  deadline=1150  pixels=786432  checksum=d1e8532445
+[t= 1069..1072 ] RUN     TASK4 job#23  (prio 3)  3 unidade(s)
+[t= 1073] DONE    TASK1 job#20  resposta=73  deadline=1090  pixels=786432  checksum=314462f32a0
+[t= 1072..1073 ] RUN     TASK1 job#20  (prio 4)  1 unidade(s)
+[t= 1075] DONE    TASK1 job#21  resposta=25  deadline=1140  pixels=786432  checksum=314462f32a0
+[t= 1073..1075 ] RUN     TASK1 job#21  (prio 4)  2 unidade(s)
+[t= 1080] RELEASE TASK2 job#27  C=3  deadline=1175
+[t= 1080] RELEASE TASK3 job#36  C=7  deadline=1180
+[t= 1080] RELEASE TASK4 job#24  C=8  deadline=1195
+[t= 1080] RELEASE TASK5 job#54  C=9  deadline=1205
+[t= 1089] DONE    TASK5 job#54  resposta=9  deadline=1205  pixels=786432  checksum=4da3b4bd49
+[t= 1080..1089 ] RUN     TASK5 job#54  (prio 0)  9 unidade(s)
+[t= 1096] DONE    TASK3 job#36  resposta=16  deadline=1180  pixels=786432  checksum=5bdb7b9fae
+[t= 1089..1096 ] RUN     TASK3 job#36  (prio 1)  7 unidade(s)
+[t= 1099] DONE    TASK2 job#27  resposta=19  deadline=1175  pixels=786432  checksum=2e421a11d3a
+[t= 1096..1099 ] RUN     TASK2 job#27  (prio 2)  3 unidade(s)
+[t= 1100] RELEASE TASK1 job#22  C=2  deadline=1190
+[t= 1100] RELEASE TASK5 job#55  C=9  deadline=1225
+[t= 1099..1100 ] RUN     TASK4 job#24  (prio 3)  1 unidade(s)
+[t= 1109] DONE    TASK5 job#55  resposta=9  deadline=1225  pixels=786432  checksum=4da3b4bd49
+[t= 1100..1109 ] RUN     TASK5 job#55  (prio 0)  9 unidade(s)
+[t= 1110] RELEASE TASK3 job#37  C=7  deadline=1210
+[t= 1109..1110 ] RUN     TASK4 job#24  (prio 3)  1 unidade(s)
+[t= 1117] DONE    TASK3 job#37  resposta=7  deadline=1210  pixels=786432  checksum=5bdb7b9fae
+[t= 1110..1117 ] RUN     TASK3 job#37  (prio 1)  7 unidade(s)
+[t= 1120] RELEASE TASK2 job#28  C=3  deadline=1215
+[t= 1120] RELEASE TASK5 job#56  C=9  deadline=1245
+[t= 1117..1120 ] RUN     TASK4 job#24  (prio 3)  3 unidade(s)
+[t= 1125] RELEASE TASK4 job#25  C=8  deadline=1240
+[t= 1129] DONE    TASK5 job#56  resposta=9  deadline=1245  pixels=786432  checksum=4da3b4bd49
+[t= 1120..1129 ] RUN     TASK5 job#56  (prio 0)  9 unidade(s)
+[t= 1132] DONE    TASK2 job#28  resposta=12  deadline=1215  pixels=786432  checksum=2e421a11d3a
+[t= 1129..1132 ] RUN     TASK2 job#28  (prio 2)  3 unidade(s)
+[t= 1135] DONE    TASK4 job#24  resposta=55  deadline=1195  pixels=786432  checksum=d1e8532445
+[t= 1132..1135 ] RUN     TASK4 job#24  (prio 3)  3 unidade(s)
+[t= 1140] RELEASE TASK3 job#38  C=7  deadline=1240
+[t= 1140] RELEASE TASK5 job#57  C=9  deadline=1265
+[t= 1135..1140 ] RUN     TASK4 job#25  (prio 3)  5 unidade(s)
+[t= 1149] DONE    TASK5 job#57  resposta=9  deadline=1265  pixels=786432  checksum=4da3b4bd49
+[t= 1140..1149 ] RUN     TASK5 job#57  (prio 0)  9 unidade(s)
+[t= 1150] RELEASE TASK1 job#23  C=2  deadline=1240
+[t= 1156] DONE    TASK3 job#38  resposta=16  deadline=1240  pixels=786432  checksum=5bdb7b9fae
+[t= 1149..1156 ] RUN     TASK3 job#38  (prio 1)  7 unidade(s)
+[t= 1159] DONE    TASK4 job#25  resposta=34  deadline=1240  pixels=786432  checksum=d1e8532445
+[t= 1156..1159 ] RUN     TASK4 job#25  (prio 3)  3 unidade(s)
+[t= 1160] RELEASE TASK2 job#29  C=3  deadline=1255
+[t= 1160] RELEASE TASK5 job#58  C=9  deadline=1285
+[t= 1159..1160 ] RUN     TASK1 job#22  (prio 4)  1 unidade(s)
+[t= 1169] DONE    TASK5 job#58  resposta=9  deadline=1285  pixels=786432  checksum=4da3b4bd49
+[t= 1160..1169 ] RUN     TASK5 job#58  (prio 0)  9 unidade(s)
+[t= 1170] RELEASE TASK3 job#39  C=7  deadline=1270
+[t= 1170] RELEASE TASK4 job#26  C=8  deadline=1285
+[t= 1169..1170 ] RUN     TASK2 job#29  (prio 2)  1 unidade(s)
+[t= 1177] DONE    TASK3 job#39  resposta=7  deadline=1270  pixels=786432  checksum=5bdb7b9fae
+[t= 1170..1177 ] RUN     TASK3 job#39  (prio 1)  7 unidade(s)
+[t= 1179] DONE    TASK2 job#29  resposta=19  deadline=1255  pixels=786432  checksum=2e421a11d3a
+[t= 1177..1179 ] RUN     TASK2 job#29  (prio 2)  2 unidade(s)
+[t= 1180] RELEASE TASK5 job#59  C=9  deadline=1305
+[t= 1179..1180 ] RUN     TASK4 job#26  (prio 3)  1 unidade(s)
+[t= 1189] DONE    TASK5 job#59  resposta=9  deadline=1305  pixels=786432  checksum=4da3b4bd49
+[t= 1180..1189 ] RUN     TASK5 job#59  (prio 0)  9 unidade(s)
+[t= 1190] MISS    TASK1 job#22  deadline=1190  exec=1/2  pixels=393216  -> ABORTADO
+[t= 1196] DONE    TASK4 job#26  resposta=26  deadline=1285  pixels=786432  checksum=d1e8532445
+[t= 1189..1196 ] RUN     TASK4 job#26  (prio 3)  7 unidade(s)
+[t= 1198] DONE    TASK1 job#23  resposta=48  deadline=1240  pixels=786432  checksum=314462f32a0
+[t= 1196..1198 ] RUN     TASK1 job#23  (prio 4)  2 unidade(s)
+[t= 1200] RELEASE TASK1 job#24  C=2  deadline=1290
+[t= 1200] RELEASE TASK2 job#30  C=3  deadline=1295
+[t= 1200] RELEASE TASK3 job#40  C=7  deadline=1300
+[t= 1200] RELEASE TASK5 job#60  C=9  deadline=1325
+[t= 1209] DONE    TASK5 job#60  resposta=9  deadline=1325  pixels=786432  checksum=4da3b4bd49
+[t= 1200..1209 ] RUN     TASK5 job#60  (prio 0)  9 unidade(s)
+[t= 1215] RELEASE TASK4 job#27  C=8  deadline=1330
+[t= 1216] DONE    TASK3 job#40  resposta=16  deadline=1300  pixels=786432  checksum=5bdb7b9fae
+[t= 1209..1216 ] RUN     TASK3 job#40  (prio 1)  7 unidade(s)
+[t= 1219] DONE    TASK2 job#30  resposta=19  deadline=1295  pixels=786432  checksum=2e421a11d3a
+[t= 1216..1219 ] RUN     TASK2 job#30  (prio 2)  3 unidade(s)
+[t= 1220] RELEASE TASK5 job#61  C=9  deadline=1345
+[t= 1219..1220 ] RUN     TASK4 job#27  (prio 3)  1 unidade(s)
+[t= 1229] DONE    TASK5 job#61  resposta=9  deadline=1345  pixels=786432  checksum=4da3b4bd49
+[t= 1220..1229 ] RUN     TASK5 job#61  (prio 0)  9 unidade(s)
+[t= 1230] RELEASE TASK3 job#41  C=7  deadline=1330
+[t= 1229..1230 ] RUN     TASK4 job#27  (prio 3)  1 unidade(s)
+[t= 1237] DONE    TASK3 job#41  resposta=7  deadline=1330  pixels=786432  checksum=5bdb7b9fae
+[t= 1230..1237 ] RUN     TASK3 job#41  (prio 1)  7 unidade(s)
+[t= 1240] RELEASE TASK2 job#31  C=3  deadline=1335
+[t= 1240] RELEASE TASK5 job#62  C=9  deadline=1365
+[t= 1237..1240 ] RUN     TASK4 job#27  (prio 3)  3 unidade(s)
+[t= 1249] DONE    TASK5 job#62  resposta=9  deadline=1365  pixels=786432  checksum=4da3b4bd49
+[t= 1240..1249 ] RUN     TASK5 job#62  (prio 0)  9 unidade(s)
+[t= 1250] RELEASE TASK1 job#25  C=2  deadline=1340
+[t= 1252] DONE    TASK2 job#31  resposta=12  deadline=1335  pixels=786432  checksum=2e421a11d3a
+[t= 1249..1252 ] RUN     TASK2 job#31  (prio 2)  3 unidade(s)
+[t= 1255] DONE    TASK4 job#27  resposta=40  deadline=1330  pixels=786432  checksum=d1e8532445
+[t= 1252..1255 ] RUN     TASK4 job#27  (prio 3)  3 unidade(s)
+[t= 1257] DONE    TASK1 job#24  resposta=57  deadline=1290  pixels=786432  checksum=314462f32a0
+[t= 1255..1257 ] RUN     TASK1 job#24  (prio 4)  2 unidade(s)
+[t= 1259] DONE    TASK1 job#25  resposta=9  deadline=1340  pixels=786432  checksum=314462f32a0
+[t= 1257..1259 ] RUN     TASK1 job#25  (prio 4)  2 unidade(s)
+[t= 1260] RELEASE TASK3 job#42  C=7  deadline=1360
+[t= 1260] RELEASE TASK4 job#28  C=8  deadline=1375
+[t= 1260] RELEASE TASK5 job#63  C=9  deadline=1385
+[t= 1269] DONE    TASK5 job#63  resposta=9  deadline=1385  pixels=786432  checksum=4da3b4bd49
+[t= 1260..1269 ] RUN     TASK5 job#63  (prio 0)  9 unidade(s)
+[t= 1276] DONE    TASK3 job#42  resposta=16  deadline=1360  pixels=786432  checksum=5bdb7b9fae
+[t= 1269..1276 ] RUN     TASK3 job#42  (prio 1)  7 unidade(s)
+[t= 1280] RELEASE TASK2 job#32  C=3  deadline=1375
+[t= 1280] RELEASE TASK5 job#64  C=9  deadline=1405
+[t= 1276..1280 ] RUN     TASK4 job#28  (prio 3)  4 unidade(s)
+[t= 1289] DONE    TASK5 job#64  resposta=9  deadline=1405  pixels=786432  checksum=4da3b4bd49
+[t= 1280..1289 ] RUN     TASK5 job#64  (prio 0)  9 unidade(s)
+[t= 1290] RELEASE TASK3 job#43  C=7  deadline=1390
+[t= 1289..1290 ] RUN     TASK2 job#32  (prio 2)  1 unidade(s)
+[t= 1297] DONE    TASK3 job#43  resposta=7  deadline=1390  pixels=786432  checksum=5bdb7b9fae
+[t= 1290..1297 ] RUN     TASK3 job#43  (prio 1)  7 unidade(s)
+[t= 1299] DONE    TASK2 job#32  resposta=19  deadline=1375  pixels=786432  checksum=2e421a11d3a
+[t= 1297..1299 ] RUN     TASK2 job#32  (prio 2)  2 unidade(s)
+[t= 1300] RELEASE TASK1 job#26  C=2  deadline=1390
+[t= 1300] RELEASE TASK5 job#65  C=9  deadline=1425
+[t= 1299..1300 ] RUN     TASK4 job#28  (prio 3)  1 unidade(s)
+[t= 1305] RELEASE TASK4 job#29  C=8  deadline=1420
+[t= 1309] DONE    TASK5 job#65  resposta=9  deadline=1425  pixels=786432  checksum=4da3b4bd49
+[t= 1300..1309 ] RUN     TASK5 job#65  (prio 0)  9 unidade(s)
+[t= 1312] DONE    TASK4 job#28  resposta=52  deadline=1375  pixels=786432  checksum=d1e8532445
+[t= 1309..1312 ] RUN     TASK4 job#28  (prio 3)  3 unidade(s)
+[t= 1320] DONE    TASK4 job#29  resposta=15  deadline=1420  pixels=786432  checksum=d1e8532445
+[t= 1312..1320 ] RUN     TASK4 job#29  (prio 3)  8 unidade(s)
+[t= 1320] RELEASE TASK2 job#33  C=3  deadline=1415
+[t= 1320] RELEASE TASK3 job#44  C=7  deadline=1420
+[t= 1320] RELEASE TASK5 job#66  C=9  deadline=1445
+[t= 1329] DONE    TASK5 job#66  resposta=9  deadline=1445  pixels=786432  checksum=4da3b4bd49
+[t= 1320..1329 ] RUN     TASK5 job#66  (prio 0)  9 unidade(s)
+[t= 1336] DONE    TASK3 job#44  resposta=16  deadline=1420  pixels=786432  checksum=5bdb7b9fae
+[t= 1329..1336 ] RUN     TASK3 job#44  (prio 1)  7 unidade(s)
+[t= 1339] DONE    TASK2 job#33  resposta=19  deadline=1415  pixels=786432  checksum=2e421a11d3a
+[t= 1336..1339 ] RUN     TASK2 job#33  (prio 2)  3 unidade(s)
+[t= 1340] RELEASE TASK5 job#67  C=9  deadline=1465
+[t= 1339..1340 ] RUN     TASK1 job#26  (prio 4)  1 unidade(s)
+[t= 1349] DONE    TASK5 job#67  resposta=9  deadline=1465  pixels=786432  checksum=4da3b4bd49
+[t= 1340..1349 ] RUN     TASK5 job#67  (prio 0)  9 unidade(s)
+[t= 1350] DONE    TASK1 job#26  resposta=50  deadline=1390  pixels=786432  checksum=314462f32a0
+[t= 1349..1350 ] RUN     TASK1 job#26  (prio 4)  1 unidade(s)
+[t= 1350] RELEASE TASK1 job#27  C=2  deadline=1440
+[t= 1350] RELEASE TASK3 job#45  C=7  deadline=1450
+[t= 1350] RELEASE TASK4 job#30  C=8  deadline=1465
+[t= 1357] DONE    TASK3 job#45  resposta=7  deadline=1450  pixels=786432  checksum=5bdb7b9fae
+[t= 1350..1357 ] RUN     TASK3 job#45  (prio 1)  7 unidade(s)
+[t= 1360] RELEASE TASK2 job#34  C=3  deadline=1455
+[t= 1360] RELEASE TASK5 job#68  C=9  deadline=1485
+[t= 1357..1360 ] RUN     TASK4 job#30  (prio 3)  3 unidade(s)
+[t= 1369] DONE    TASK5 job#68  resposta=9  deadline=1485  pixels=786432  checksum=4da3b4bd49
+[t= 1360..1369 ] RUN     TASK5 job#68  (prio 0)  9 unidade(s)
+[t= 1372] DONE    TASK2 job#34  resposta=12  deadline=1455  pixels=786432  checksum=2e421a11d3a
+[t= 1369..1372 ] RUN     TASK2 job#34  (prio 2)  3 unidade(s)
+[t= 1377] DONE    TASK4 job#30  resposta=27  deadline=1465  pixels=786432  checksum=d1e8532445
+[t= 1372..1377 ] RUN     TASK4 job#30  (prio 3)  5 unidade(s)
+[t= 1379] DONE    TASK1 job#27  resposta=29  deadline=1440  pixels=786432  checksum=314462f32a0
+[t= 1377..1379 ] RUN     TASK1 job#27  (prio 4)  2 unidade(s)
+[t= 1380] RELEASE TASK3 job#46  C=7  deadline=1480
+[t= 1380] RELEASE TASK5 job#69  C=9  deadline=1505
+[t= 1389] DONE    TASK5 job#69  resposta=9  deadline=1505  pixels=786432  checksum=4da3b4bd49
+[t= 1380..1389 ] RUN     TASK5 job#69  (prio 0)  9 unidade(s)
+[t= 1395] RELEASE TASK4 job#31  C=8  deadline=1510
+[t= 1396] DONE    TASK3 job#46  resposta=16  deadline=1480  pixels=786432  checksum=5bdb7b9fae
+[t= 1389..1396 ] RUN     TASK3 job#46  (prio 1)  7 unidade(s)
+[t= 1400] RELEASE TASK1 job#28  C=2  deadline=1490
+[t= 1400] RELEASE TASK2 job#35  C=3  deadline=1495
+[t= 1400] RELEASE TASK5 job#70  C=9  deadline=1525
+[t= 1396..1400 ] RUN     TASK4 job#31  (prio 3)  4 unidade(s)
+[t= 1409] DONE    TASK5 job#70  resposta=9  deadline=1525  pixels=786432  checksum=4da3b4bd49
+[t= 1400..1409 ] RUN     TASK5 job#70  (prio 0)  9 unidade(s)
+[t= 1410] RELEASE TASK3 job#47  C=7  deadline=1510
+[t= 1409..1410 ] RUN     TASK2 job#35  (prio 2)  1 unidade(s)
+[t= 1417] DONE    TASK3 job#47  resposta=7  deadline=1510  pixels=786432  checksum=5bdb7b9fae
+[t= 1410..1417 ] RUN     TASK3 job#47  (prio 1)  7 unidade(s)
+[t= 1419] DONE    TASK2 job#35  resposta=19  deadline=1495  pixels=786432  checksum=2e421a11d3a
+[t= 1417..1419 ] RUN     TASK2 job#35  (prio 2)  2 unidade(s)
+[t= 1420] RELEASE TASK5 job#71  C=9  deadline=1545
+[t= 1419..1420 ] RUN     TASK4 job#31  (prio 3)  1 unidade(s)
+[t= 1429] DONE    TASK5 job#71  resposta=9  deadline=1545  pixels=786432  checksum=4da3b4bd49
+[t= 1420..1429 ] RUN     TASK5 job#71  (prio 0)  9 unidade(s)
+[t= 1432] DONE    TASK4 job#31  resposta=37  deadline=1510  pixels=786432  checksum=d1e8532445
+[t= 1429..1432 ] RUN     TASK4 job#31  (prio 3)  3 unidade(s)
+[t= 1434] DONE    TASK1 job#28  resposta=34  deadline=1490  pixels=786432  checksum=314462f32a0
+[t= 1432..1434 ] RUN     TASK1 job#28  (prio 4)  2 unidade(s)
+[t= 1440] RELEASE TASK2 job#36  C=3  deadline=1535
+[t= 1440] RELEASE TASK3 job#48  C=7  deadline=1540
+[t= 1440] RELEASE TASK4 job#32  C=8  deadline=1555
+[t= 1440] RELEASE TASK5 job#72  C=9  deadline=1565
+[t= 1449] DONE    TASK5 job#72  resposta=9  deadline=1565  pixels=786432  checksum=4da3b4bd49
+[t= 1440..1449 ] RUN     TASK5 job#72  (prio 0)  9 unidade(s)
+[t= 1450] RELEASE TASK1 job#29  C=2  deadline=1540
+[t= 1456] DONE    TASK3 job#48  resposta=16  deadline=1540  pixels=786432  checksum=5bdb7b9fae
+[t= 1449..1456 ] RUN     TASK3 job#48  (prio 1)  7 unidade(s)
+[t= 1459] DONE    TASK2 job#36  resposta=19  deadline=1535  pixels=786432  checksum=2e421a11d3a
+[t= 1456..1459 ] RUN     TASK2 job#36  (prio 2)  3 unidade(s)
+[t= 1460] RELEASE TASK5 job#73  C=9  deadline=1585
+[t= 1459..1460 ] RUN     TASK4 job#32  (prio 3)  1 unidade(s)
+[t= 1469] DONE    TASK5 job#73  resposta=9  deadline=1585  pixels=786432  checksum=4da3b4bd49
+[t= 1460..1469 ] RUN     TASK5 job#73  (prio 0)  9 unidade(s)
+[t= 1470] RELEASE TASK3 job#49  C=7  deadline=1570
+[t= 1469..1470 ] RUN     TASK4 job#32  (prio 3)  1 unidade(s)
+[t= 1477] DONE    TASK3 job#49  resposta=7  deadline=1570  pixels=786432  checksum=5bdb7b9fae
+[t= 1470..1477 ] RUN     TASK3 job#49  (prio 1)  7 unidade(s)
+[t= 1480] RELEASE TASK2 job#37  C=3  deadline=1575
+[t= 1480] RELEASE TASK5 job#74  C=9  deadline=1605
+[t= 1477..1480 ] RUN     TASK4 job#32  (prio 3)  3 unidade(s)
+[t= 1485] RELEASE TASK4 job#33  C=8  deadline=1600
+[t= 1489] DONE    TASK5 job#74  resposta=9  deadline=1605  pixels=786432  checksum=4da3b4bd49
+[t= 1480..1489 ] RUN     TASK5 job#74  (prio 0)  9 unidade(s)
+[t= 1492] DONE    TASK2 job#37  resposta=12  deadline=1575  pixels=786432  checksum=2e421a11d3a
+[t= 1489..1492 ] RUN     TASK2 job#37  (prio 2)  3 unidade(s)
+[t= 1495] DONE    TASK4 job#32  resposta=55  deadline=1555  pixels=786432  checksum=d1e8532445
+[t= 1492..1495 ] RUN     TASK4 job#32  (prio 3)  3 unidade(s)
+[t= 1500] RELEASE TASK1 job#30  C=2  deadline=1590
+[t= 1500] RELEASE TASK3 job#50  C=7  deadline=1600
+[t= 1500] RELEASE TASK5 job#75  C=9  deadline=1625
+[t= 1495..1500 ] RUN     TASK4 job#33  (prio 3)  5 unidade(s)
+[t= 1509] DONE    TASK5 job#75  resposta=9  deadline=1625  pixels=786432  checksum=4da3b4bd49
+[t= 1500..1509 ] RUN     TASK5 job#75  (prio 0)  9 unidade(s)
+[t= 1516] DONE    TASK3 job#50  resposta=16  deadline=1600  pixels=786432  checksum=5bdb7b9fae
+[t= 1509..1516 ] RUN     TASK3 job#50  (prio 1)  7 unidade(s)
+[t= 1519] DONE    TASK4 job#33  resposta=34  deadline=1600  pixels=786432  checksum=d1e8532445
+[t= 1516..1519 ] RUN     TASK4 job#33  (prio 3)  3 unidade(s)
+[t= 1520] RELEASE TASK2 job#38  C=3  deadline=1615
+[t= 1520] RELEASE TASK5 job#76  C=9  deadline=1645
+[t= 1519..1520 ] RUN     TASK1 job#29  (prio 4)  1 unidade(s)
+[t= 1529] DONE    TASK5 job#76  resposta=9  deadline=1645  pixels=786432  checksum=4da3b4bd49
+[t= 1520..1529 ] RUN     TASK5 job#76  (prio 0)  9 unidade(s)
+[t= 1530] RELEASE TASK3 job#51  C=7  deadline=1630
+[t= 1530] RELEASE TASK4 job#34  C=8  deadline=1645
+[t= 1529..1530 ] RUN     TASK2 job#38  (prio 2)  1 unidade(s)
+[t= 1537] DONE    TASK3 job#51  resposta=7  deadline=1630  pixels=786432  checksum=5bdb7b9fae
+[t= 1530..1537 ] RUN     TASK3 job#51  (prio 1)  7 unidade(s)
+[t= 1539] DONE    TASK2 job#38  resposta=19  deadline=1615  pixels=786432  checksum=2e421a11d3a
+[t= 1537..1539 ] RUN     TASK2 job#38  (prio 2)  2 unidade(s)
+[t= 1540] RELEASE TASK5 job#77  C=9  deadline=1665
+[t= 1540] MISS    TASK1 job#29  deadline=1540  exec=1/2  pixels=393216  -> ABORTADO
+[t= 1539..1540 ] RUN     TASK4 job#34  (prio 3)  1 unidade(s)
+[t= 1549] DONE    TASK5 job#77  resposta=9  deadline=1665  pixels=786432  checksum=4da3b4bd49
+[t= 1540..1549 ] RUN     TASK5 job#77  (prio 0)  9 unidade(s)
+[t= 1550] RELEASE TASK1 job#31  C=2  deadline=1640
+[t= 1556] DONE    TASK4 job#34  resposta=26  deadline=1645  pixels=786432  checksum=d1e8532445
+[t= 1549..1556 ] RUN     TASK4 job#34  (prio 3)  7 unidade(s)
+[t= 1558] DONE    TASK1 job#30  resposta=58  deadline=1590  pixels=786432  checksum=314462f32a0
+[t= 1556..1558 ] RUN     TASK1 job#30  (prio 4)  2 unidade(s)
+[t= 1560] DONE    TASK1 job#31  resposta=10  deadline=1640  pixels=786432  checksum=314462f32a0
+[t= 1558..1560 ] RUN     TASK1 job#31  (prio 4)  2 unidade(s)
+[t= 1560] RELEASE TASK2 job#39  C=3  deadline=1655
+[t= 1560] RELEASE TASK3 job#52  C=7  deadline=1660
+[t= 1560] RELEASE TASK5 job#78  C=9  deadline=1685
+[t= 1569] DONE    TASK5 job#78  resposta=9  deadline=1685  pixels=786432  checksum=4da3b4bd49
+[t= 1560..1569 ] RUN     TASK5 job#78  (prio 0)  9 unidade(s)
+[t= 1575] RELEASE TASK4 job#35  C=8  deadline=1690
+[t= 1576] DONE    TASK3 job#52  resposta=16  deadline=1660  pixels=786432  checksum=5bdb7b9fae
+[t= 1569..1576 ] RUN     TASK3 job#52  (prio 1)  7 unidade(s)
+[t= 1579] DONE    TASK2 job#39  resposta=19  deadline=1655  pixels=786432  checksum=2e421a11d3a
+[t= 1576..1579 ] RUN     TASK2 job#39  (prio 2)  3 unidade(s)
+[t= 1580] RELEASE TASK5 job#79  C=9  deadline=1705
+[t= 1579..1580 ] RUN     TASK4 job#35  (prio 3)  1 unidade(s)
+[t= 1589] DONE    TASK5 job#79  resposta=9  deadline=1705  pixels=786432  checksum=4da3b4bd49
+[t= 1580..1589 ] RUN     TASK5 job#79  (prio 0)  9 unidade(s)
+[t= 1590] RELEASE TASK3 job#53  C=7  deadline=1690
+[t= 1589..1590 ] RUN     TASK4 job#35  (prio 3)  1 unidade(s)
+[t= 1597] DONE    TASK3 job#53  resposta=7  deadline=1690  pixels=786432  checksum=5bdb7b9fae
+[t= 1590..1597 ] RUN     TASK3 job#53  (prio 1)  7 unidade(s)
+[t= 1600] RELEASE TASK1 job#32  C=2  deadline=1690
+[t= 1600] RELEASE TASK2 job#40  C=3  deadline=1695
+[t= 1600] RELEASE TASK5 job#80  C=9  deadline=1725
+[t= 1597..1600 ] RUN     TASK4 job#35  (prio 3)  3 unidade(s)
+[t= 1609] DONE    TASK5 job#80  resposta=9  deadline=1725  pixels=786432  checksum=4da3b4bd49
+[t= 1600..1609 ] RUN     TASK5 job#80  (prio 0)  9 unidade(s)
+[t= 1612] DONE    TASK2 job#40  resposta=12  deadline=1695  pixels=786432  checksum=2e421a11d3a
+[t= 1609..1612 ] RUN     TASK2 job#40  (prio 2)  3 unidade(s)
+[t= 1615] DONE    TASK4 job#35  resposta=40  deadline=1690  pixels=786432  checksum=d1e8532445
+[t= 1612..1615 ] RUN     TASK4 job#35  (prio 3)  3 unidade(s)
+[t= 1617] DONE    TASK1 job#32  resposta=17  deadline=1690  pixels=786432  checksum=314462f32a0
+[t= 1615..1617 ] RUN     TASK1 job#32  (prio 4)  2 unidade(s)
+[t= 1620] RELEASE TASK3 job#54  C=7  deadline=1720
+[t= 1620] RELEASE TASK4 job#36  C=8  deadline=1735
+[t= 1620] RELEASE TASK5 job#81  C=9  deadline=1745
+[t= 1629] DONE    TASK5 job#81  resposta=9  deadline=1745  pixels=786432  checksum=4da3b4bd49
+[t= 1620..1629 ] RUN     TASK5 job#81  (prio 0)  9 unidade(s)
+[t= 1636] DONE    TASK3 job#54  resposta=16  deadline=1720  pixels=786432  checksum=5bdb7b9fae
+[t= 1629..1636 ] RUN     TASK3 job#54  (prio 1)  7 unidade(s)
+[t= 1640] RELEASE TASK2 job#41  C=3  deadline=1735
+[t= 1640] RELEASE TASK5 job#82  C=9  deadline=1765
+[t= 1636..1640 ] RUN     TASK4 job#36  (prio 3)  4 unidade(s)
+[t= 1649] DONE    TASK5 job#82  resposta=9  deadline=1765  pixels=786432  checksum=4da3b4bd49
+[t= 1640..1649 ] RUN     TASK5 job#82  (prio 0)  9 unidade(s)
+[t= 1650] RELEASE TASK1 job#33  C=2  deadline=1740
+[t= 1650] RELEASE TASK3 job#55  C=7  deadline=1750
+[t= 1649..1650 ] RUN     TASK2 job#41  (prio 2)  1 unidade(s)
+[t= 1657] DONE    TASK3 job#55  resposta=7  deadline=1750  pixels=786432  checksum=5bdb7b9fae
+[t= 1650..1657 ] RUN     TASK3 job#55  (prio 1)  7 unidade(s)
+[t= 1659] DONE    TASK2 job#41  resposta=19  deadline=1735  pixels=786432  checksum=2e421a11d3a
+[t= 1657..1659 ] RUN     TASK2 job#41  (prio 2)  2 unidade(s)
+[t= 1660] RELEASE TASK5 job#83  C=9  deadline=1785
+[t= 1659..1660 ] RUN     TASK4 job#36  (prio 3)  1 unidade(s)
+[t= 1665] RELEASE TASK4 job#37  C=8  deadline=1780
+[t= 1669] DONE    TASK5 job#83  resposta=9  deadline=1785  pixels=786432  checksum=4da3b4bd49
+[t= 1660..1669 ] RUN     TASK5 job#83  (prio 0)  9 unidade(s)
+[t= 1672] DONE    TASK4 job#36  resposta=52  deadline=1735  pixels=786432  checksum=d1e8532445
+[t= 1669..1672 ] RUN     TASK4 job#36  (prio 3)  3 unidade(s)
+[t= 1680] DONE    TASK4 job#37  resposta=15  deadline=1780  pixels=786432  checksum=d1e8532445
+[t= 1672..1680 ] RUN     TASK4 job#37  (prio 3)  8 unidade(s)
+[t= 1680] RELEASE TASK2 job#42  C=3  deadline=1775
+[t= 1680] RELEASE TASK3 job#56  C=7  deadline=1780
+[t= 1680] RELEASE TASK5 job#84  C=9  deadline=1805
+[t= 1689] DONE    TASK5 job#84  resposta=9  deadline=1805  pixels=786432  checksum=4da3b4bd49
+[t= 1680..1689 ] RUN     TASK5 job#84  (prio 0)  9 unidade(s)
+[t= 1696] DONE    TASK3 job#56  resposta=16  deadline=1780  pixels=786432  checksum=5bdb7b9fae
+[t= 1689..1696 ] RUN     TASK3 job#56  (prio 1)  7 unidade(s)
+[t= 1699] DONE    TASK2 job#42  resposta=19  deadline=1775  pixels=786432  checksum=2e421a11d3a
+[t= 1696..1699 ] RUN     TASK2 job#42  (prio 2)  3 unidade(s)
+[t= 1700] RELEASE TASK1 job#34  C=2  deadline=1790
+[t= 1700] RELEASE TASK5 job#85  C=9  deadline=1825
+[t= 1699..1700 ] RUN     TASK1 job#33  (prio 4)  1 unidade(s)
+[t= 1709] DONE    TASK5 job#85  resposta=9  deadline=1825  pixels=786432  checksum=4da3b4bd49
+[t= 1700..1709 ] RUN     TASK5 job#85  (prio 0)  9 unidade(s)
+[t= 1710] DONE    TASK1 job#33  resposta=60  deadline=1740  pixels=786432  checksum=314462f32a0
+[t= 1709..1710 ] RUN     TASK1 job#33  (prio 4)  1 unidade(s)
+[t= 1710] RELEASE TASK3 job#57  C=7  deadline=1810
+[t= 1710] RELEASE TASK4 job#38  C=8  deadline=1825
+[t= 1717] DONE    TASK3 job#57  resposta=7  deadline=1810  pixels=786432  checksum=5bdb7b9fae
+[t= 1710..1717 ] RUN     TASK3 job#57  (prio 1)  7 unidade(s)
+[t= 1720] RELEASE TASK2 job#43  C=3  deadline=1815
+[t= 1720] RELEASE TASK5 job#86  C=9  deadline=1845
+[t= 1717..1720 ] RUN     TASK4 job#38  (prio 3)  3 unidade(s)
+[t= 1729] DONE    TASK5 job#86  resposta=9  deadline=1845  pixels=786432  checksum=4da3b4bd49
+[t= 1720..1729 ] RUN     TASK5 job#86  (prio 0)  9 unidade(s)
+[t= 1732] DONE    TASK2 job#43  resposta=12  deadline=1815  pixels=786432  checksum=2e421a11d3a
+[t= 1729..1732 ] RUN     TASK2 job#43  (prio 2)  3 unidade(s)
+[t= 1737] DONE    TASK4 job#38  resposta=27  deadline=1825  pixels=786432  checksum=d1e8532445
+[t= 1732..1737 ] RUN     TASK4 job#38  (prio 3)  5 unidade(s)
+[t= 1739] DONE    TASK1 job#34  resposta=39  deadline=1790  pixels=786432  checksum=314462f32a0
+[t= 1737..1739 ] RUN     TASK1 job#34  (prio 4)  2 unidade(s)
+[t= 1740] RELEASE TASK3 job#58  C=7  deadline=1840
+[t= 1740] RELEASE TASK5 job#87  C=9  deadline=1865
+[t= 1749] DONE    TASK5 job#87  resposta=9  deadline=1865  pixels=786432  checksum=4da3b4bd49
+[t= 1740..1749 ] RUN     TASK5 job#87  (prio 0)  9 unidade(s)
+[t= 1750] RELEASE TASK1 job#35  C=2  deadline=1840
+[t= 1755] RELEASE TASK4 job#39  C=8  deadline=1870
+[t= 1756] DONE    TASK3 job#58  resposta=16  deadline=1840  pixels=786432  checksum=5bdb7b9fae
+[t= 1749..1756 ] RUN     TASK3 job#58  (prio 1)  7 unidade(s)
+[t= 1760] RELEASE TASK2 job#44  C=3  deadline=1855
+[t= 1760] RELEASE TASK5 job#88  C=9  deadline=1885
+[t= 1756..1760 ] RUN     TASK4 job#39  (prio 3)  4 unidade(s)
+[t= 1769] DONE    TASK5 job#88  resposta=9  deadline=1885  pixels=786432  checksum=4da3b4bd49
+[t= 1760..1769 ] RUN     TASK5 job#88  (prio 0)  9 unidade(s)
+[t= 1770] RELEASE TASK3 job#59  C=7  deadline=1870
+[t= 1769..1770 ] RUN     TASK2 job#44  (prio 2)  1 unidade(s)
+[t= 1777] DONE    TASK3 job#59  resposta=7  deadline=1870  pixels=786432  checksum=5bdb7b9fae
+[t= 1770..1777 ] RUN     TASK3 job#59  (prio 1)  7 unidade(s)
+[t= 1779] DONE    TASK2 job#44  resposta=19  deadline=1855  pixels=786432  checksum=2e421a11d3a
+[t= 1777..1779 ] RUN     TASK2 job#44  (prio 2)  2 unidade(s)
+[t= 1780] RELEASE TASK5 job#89  C=9  deadline=1905
+[t= 1779..1780 ] RUN     TASK4 job#39  (prio 3)  1 unidade(s)
+[t= 1789] DONE    TASK5 job#89  resposta=9  deadline=1905  pixels=786432  checksum=4da3b4bd49
+[t= 1780..1789 ] RUN     TASK5 job#89  (prio 0)  9 unidade(s)
+[t= 1792] DONE    TASK4 job#39  resposta=37  deadline=1870  pixels=786432  checksum=d1e8532445
+[t= 1789..1792 ] RUN     TASK4 job#39  (prio 3)  3 unidade(s)
+[t= 1794] DONE    TASK1 job#35  resposta=44  deadline=1840  pixels=786432  checksum=314462f32a0
+[t= 1792..1794 ] RUN     TASK1 job#35  (prio 4)  2 unidade(s)
+
+================ RESUMO ================
+Tarefa   jobs    ok   perd  resp_min  resp_max  pixels_job0
+TASK1      36    33      3         6        90       393216
+TASK2      45    45      0        12        19       786432
+TASK3      60    60      0         7        16       786432
+TASK4      40    40      0        15        55       786432
+TASK5      90    90      0         9         9       786432
+
+Preempcoes: 92
+CPU ocupada no hiperperiodo: 1754/1800 unidades (97.44%)
+CPU ocupada na janela total: 1754/1925 unidades (91.12%)
+Pixels processados (todos os jobs, inclusive parciais): 211943424
+========================================
